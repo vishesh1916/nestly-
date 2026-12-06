@@ -156,7 +156,7 @@ export function OnboardingWizard(): JSX.Element {
     if (current === 2) {
       const missing = missingQuestionIds(state.answers);
       if (missing.length > 0) {
-        return `Answer every question in the fit test — ${missing.length} left. They are what your match score is built from.`;
+        return `Answer every question in the fit test. ${missing.length} still to go, and they are what your match score is built from.`;
       }
     }
     if (current === 3 && state.displayName.trim().length < 2) {
@@ -251,7 +251,7 @@ export function OnboardingWizard(): JSX.Element {
             <div>
               <h2 className="font-display text-3xl leading-none">where do you live now?</h2>
               <p className="mt-1 text-sm text-ink/60">
-                One tap. We only use this for distance — nobody ever sees your exact
+                One tap. It is only used for distance, and nobody ever sees your exact
                 address.
               </p>
             </div>
@@ -430,7 +430,7 @@ export function OnboardingWizard(): JSX.Element {
             <div>
               <h2 className="font-display text-3xl leading-none">photo & bio</h2>
               <p className="mt-1 text-sm text-ink/60">
-                A photo helps, but it is optional — your name and answers are enough to
+                A photo helps, but it is optional. Your name and answers are enough to
                 appear in a deck.
               </p>
             </div>

@@ -310,12 +310,12 @@ export function DeckView(): JSX.Element {
           </dl>
 
           <p className="mt-3 min-h-[3.25rem] text-[13px] leading-relaxed text-ink/70">
-            {current.bio || "No bio yet — swipe right to say hello anyway."}
+            {current.bio || "No bio yet. Their fit answers are below."}
           </p>
 
           {current.habits.length > 0 ? (
             <>
-              <p className="label-caps mt-2">Lives like</p>
+              <p className="label-caps mt-2">Habits</p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {current.habits.map((habit) => (
                   <Badge key={habit} tone="pink">
@@ -347,7 +347,7 @@ export function DeckView(): JSX.Element {
                     {dimension.label}
                   </dt>
                   <dd className="text-[11px] font-bold tabular-nums">
-                    {typeof value === "number" ? `${value}/${dimension.max}` : "—"}
+                    {typeof value === "number" ? `${value}/${dimension.max}` : "n/a"}
                   </dd>
                 </div>
               );

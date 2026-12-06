@@ -103,7 +103,7 @@ export default function AuthPage(): JSX.Element {
         </p>
       </div>
 
-      <IndexTabs items={["Email", "Code", "Profile"]} activeIndex={step === "email" ? 0 : 1} />
+      <IndexTabs items={["Email", "Code"]} activeIndex={step === "email" ? 0 : 1} />
 
       <Card className="rounded-tl-none">
         {step === "email" ? (

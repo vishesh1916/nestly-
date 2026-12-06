@@ -3,7 +3,7 @@ import { AppFrame } from "@/components/app-frame";
 import { MatchList } from "@/components/matches/match-list";
 
 export const metadata: Metadata = {
-  title: "Your matches — nestly",
+  title: "Your matches · nestly",
 };
 
 export default function MatchesPage(): JSX.Element {

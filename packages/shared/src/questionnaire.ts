@@ -143,7 +143,7 @@ export const PROFILE_QUESTIONS: readonly ProfileQuestion[] = [
     help: "Days you are home during working hours.",
     options: [0, 1, 2, 3, 4, 5, 6, 7].map((days) => ({
       id: `d${days}`,
-      label: days === 0 ? "None — I am out" : `${days} day${days === 1 ? "" : "s"}`,
+      label: days === 0 ? "None, I am out" : `${days} day${days === 1 ? "" : "s"}`,
       value: days,
     })),
   },
@@ -153,7 +153,7 @@ export const PROFILE_QUESTIONS: readonly ProfileQuestion[] = [
     prompt: "Your room's AC or fan",
     help: "When you are the one holding the remote.",
     options: scale5([
-      "Cold — AC on high",
+      "Cold, AC on high",
       "Cool",
       "Balanced",
       "Warm",

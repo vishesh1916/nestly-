@@ -108,7 +108,7 @@ export function ReportDialog({
               report sent
             </h2>
             <p className="mt-3 text-[13px] leading-relaxed text-ink/70">
-              Thanks — this goes to safety review with the reason you picked. Accounts
+              Thanks. This goes to safety review with the reason you picked. Accounts
               with repeated open reports are paused from the deck automatically while we
               look. We never tell the other member who reported them.
             </p>
@@ -202,7 +202,7 @@ export function ReportDialog({
                 className="mt-1.5"
                 rows={3}
                 maxLength={500}
-                placeholder="Keep it to facts — this is read by a person."
+                placeholder="Keep it to facts. A person reads this."
                 value={details}
                 onChange={(event) => setDetails(event.target.value)}
               />

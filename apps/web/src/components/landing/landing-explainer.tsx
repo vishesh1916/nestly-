@@ -19,7 +19,7 @@ const STEPS = [
   },
   {
     title: "See people who actually fit",
-    body: "Budget, dates, distance and dealbreakers are filtered first — then ranked by how similarly you live.",
+    body: "Budget, dates, distance and dealbreakers are filtered first, then ranked by how similarly you live.",
   },
   {
     title: "Like, match, chat",
@@ -171,7 +171,7 @@ export function LandingExplainer(): JSX.Element {
                     <h2 className="font-display text-3xl leading-none text-ink">
                       what we never ask
                     </h2>
-                    <p className="label-caps text-bloom-600">Hard line</p>
+                    <p className="label-caps text-bloom-600">Excluded</p>
                   </div>
                   <p className="mt-2 max-w-xl text-sm text-ink/65">
                     Fair housing law. We do not collect these, store them, or let them
@@ -191,7 +191,7 @@ export function LandingExplainer(): JSX.Element {
                   </ul>
                   <div className="mt-5 rounded-2xl border-2 border-forest-300 bg-forest-100/70 p-4 text-[13px] leading-relaxed text-forest-800">
                     Your bio is plain text and is never parsed into filters. Write about
-                    how you live and what you are looking for — nothing more is needed.
+                    how you live and what you are looking for. Nothing more is needed.
                   </div>
                 </>
               ) : null}

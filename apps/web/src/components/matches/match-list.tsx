@@ -125,7 +125,7 @@ export function MatchList(): JSX.Element {
 
           <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border-2 border-dashed border-ink/15 bg-paper/60 px-3 py-2">
             <p className="truncate text-[12px] font-medium text-ink/60">
-              {match.lastMessagePreview ?? "You both swiped right — say hello."}
+              {match.lastMessagePreview ?? "You both swiped right. Say hello."}
             </p>
             <Badge tone="green" className="shrink-0">
               Open chat

@@ -23,7 +23,7 @@ export const DISCLAIMER =
 
 /** Shown next to the bio field during onboarding. */
 export const BIO_WARNING =
-  "Keep your bio to how you live and what you are looking for. Do not include protected characteristics \u2014 we never use your bio for matching.";
+  "Keep your bio to how you live and what you are looking for. Do not include protected characteristics; your bio is never used for matching.";
 
 /**
  * Launch-city neighbourhoods offered during onboarding. Picking one is a

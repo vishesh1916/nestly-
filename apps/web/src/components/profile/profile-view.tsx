@@ -231,9 +231,9 @@ export function ProfileView(): JSX.Element {
       <Card>
         <p className="label-caps">Account & safety</p>
         <p className="mt-1.5 text-[13px] leading-relaxed text-ink/65">
-          Blocking already removes someone from your deck in both directions. Reporting,
-          ID verification and the admin moderation queue arrive with the Trust &amp;
-          Safety phase.
+          Reporting a member from a chat sends it to safety review. Blocking removes them
+          from your deck in both directions, right away. Three open reports pause an
+          account until a person has read them.
         </p>
       </Card>
     </div>

@@ -210,8 +210,8 @@ export function ChatThread({ matchId }: { matchId: string }): JSX.Element {
           <div className="mx-auto max-w-xs text-center">
             <p className="font-display text-3xl leading-none">say hello</p>
             <p className="mt-2 text-[13px] leading-relaxed text-ink/60">
-              You both swiped right. Agree on a viewing, ask about the deposit — keep the
-              first message simple.
+              You both swiped right. Pick a time for a viewing, ask about the deposit, and
+              keep the first message short.
             </p>
           </div>
         ) : (

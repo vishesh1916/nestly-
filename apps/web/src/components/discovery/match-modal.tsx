@@ -75,8 +75,8 @@ export function MatchModal({
         </div>
 
         <p className="mt-4 text-sm leading-relaxed text-ink/70">
-          You and <strong>{match.name}</strong> liked each other — {match.score}% lifestyle
-          fit. A private chat is now open for you both.
+          You and <strong>{match.name}</strong> liked each other. That is a {match.score}%
+          match on how you live. The chat is open for both of you now.
         </p>
 
         <div className="mt-5 flex flex-col gap-2">

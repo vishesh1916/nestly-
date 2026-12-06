@@ -24,7 +24,7 @@ const sans = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "nestly — find a flatmate who fits how you live",
+  title: "nestly · find a flatmate who fits how you live",
   description:
     "nestly matches flatmates and rooms on living preferences only: budget, location, dates and lifestyle habits. Verified people, no protected-characteristic matching.",
   icons: {
