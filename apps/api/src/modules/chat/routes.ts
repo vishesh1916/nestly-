@@ -13,6 +13,10 @@ import type { ChatService } from "./service";
 
 const matchParamsSchema = z.object({ id: z.string().uuid() }).strict();
 const chatQuerySchema = z.object({ matchId: z.string().uuid() }).strict();
+/** The socket query also carries the short-lived handshake token. */
+const socketQuerySchema = z
+  .object({ matchId: z.string().uuid(), token: z.string().min(1).optional() })
+  .strip();
 const historyQuerySchema = z
   .object({
     limit: z.coerce.number().int().min(1).max(100).default(CHAT_HISTORY_LIMIT),
@@ -149,18 +153,17 @@ export const chatRoutes: FastifyPluginAsync<ChatRoutesOptions> = async (
       if (unsubscribe) void unsubscribe();
     });
 
-    const parsedQuery = chatQuerySchema.safeParse(request.query);
+    const parsedQuery = socketQuerySchema.safeParse(request.query);
     if (!parsedQuery.success) {
       socket.close(1008, "matchId is required");
       return;
     }
-    const { matchId } = parsedQuery.data;
+    const { matchId, token: tokenParam } = parsedQuery.data;
 
     // Prefer the short-lived token: it works cross-origin, where the session
     // cookie is not sent. The cookie stays as a same-origin fallback.
     let userId: string | null = null;
-    const tokenParam = (request.query as { token?: unknown } | undefined)?.token;
-    if (typeof tokenParam === "string" && tokenParam.length > 0) {
+    if (tokenParam) {
       const claims = await verifyChatToken(tokenParam, chatTokenSecret);
       if (!claims || claims.matchId !== matchId) {
         socket.close(1008, "unauthenticated");
