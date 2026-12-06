@@ -8,7 +8,9 @@ export const metadata: Metadata = {
 
 export default function ChatPage({ params }: { params: { id: string } }): JSX.Element {
   return (
-    <AppFrame active="matches" wide>
+    // A focused conversation: the fixed bottom nav was covering the send button
+    // on short phone viewports, and the thread has its own back link.
+    <AppFrame active="matches" wide showNav={false}>
       <ChatThread matchId={params.id} />
     </AppFrame>
   );

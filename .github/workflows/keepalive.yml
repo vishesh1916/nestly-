@@ -8,7 +8,10 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "*/5 * * * *"
+    # Offset from the top of the hour: GitHub's scheduler is busiest at :00 and
+    # can drop or delay runs there. Re-saving this line also re-registers the
+    # schedule when GitHub's initial registration silently fails.
+    - cron: "2,7,12,17,22,27,32,37,42,47,52,57 * * * *"
   workflow_dispatch:
 
 concurrency:
