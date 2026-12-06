@@ -49,6 +49,9 @@ export interface ChatSocketHandlers {
 }
 
 const MAX_RETRIES = 5;
+/** The server confirms the subscription with a `ready` frame; without it the
+ * socket is only open at the transport level and must not be treated as live. */
+const READY_TIMEOUT_MS = 8_000;
 
 export function openChatSocket(
   matchId: string,
@@ -58,6 +61,7 @@ export function openChatSocket(
   let retries = 0;
   let closedByClient = false;
   let connecting = false;
+  let readyTimer: ReturnType<typeof setTimeout> | null = null;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
   const scheduleRetry = (): void => {
@@ -96,16 +100,47 @@ export function openChatSocket(
     connecting = false;
 
     ws.onopen = () => {
-      retries = 0;
-      handlers.onStatus("open");
+      // Stay in "connecting" until the server confirms the subscription.
+      readyTimer = setTimeout(() => {
+        try {
+          ws.close();
+        } catch {
+          // Already closed.
+        }
+      }, READY_TIMEOUT_MS);
     };
 
     ws.onmessage = (event) => {
+      let payload: ChatSocketEvent;
       try {
-        handlers.onEvent(JSON.parse(String(event.data)) as ChatSocketEvent);
+        payload = JSON.parse(String(event.data)) as ChatSocketEvent;
       } catch {
         // Ignore frames that are not ours.
+        return;
       }
+
+      if (payload.type === "ready") {
+        if (readyTimer) clearTimeout(readyTimer);
+        readyTimer = null;
+        retries = 0;
+        handlers.onStatus("open");
+        return;
+      }
+
+      // A rejected handshake can be held open by an edge proxy; close it here
+      // so the retry (with a fresh token) actually runs.
+      if (
+        payload.type === "error" &&
+        (payload.code === "UNAUTHENTICATED" || payload.code === "FORBIDDEN")
+      ) {
+        try {
+          ws.close();
+        } catch {
+          // Already closed.
+        }
+      }
+
+      handlers.onEvent(payload);
     };
 
     ws.onerror = () => {
@@ -113,6 +148,8 @@ export function openChatSocket(
     };
 
     ws.onclose = () => {
+      if (readyTimer) clearTimeout(readyTimer);
+      readyTimer = null;
       handlers.onStatus("closed");
       scheduleRetry();
     };
@@ -128,6 +165,7 @@ export function openChatSocket(
     },
     close() {
       closedByClient = true;
+      if (readyTimer) clearTimeout(readyTimer);
       if (retryTimer) clearTimeout(retryTimer);
       socket?.close();
     },

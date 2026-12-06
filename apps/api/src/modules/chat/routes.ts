@@ -243,6 +243,11 @@ export const chatRoutes: FastifyPluginAsync<ChatRoutesOptions> = async (
       return;
     }
 
+    // The client treats this as the proof that the subscription is armed, so a
+    // socket that is held open by an edge proxy without a working handler is
+    // closed and retried instead of looking connected.
+    send({ type: "ready" });
+
     // `onFrame` is hoisted, so it reads this snapshot instead of the narrowed
     // `userId` binding.
     const frameUserId = userId;

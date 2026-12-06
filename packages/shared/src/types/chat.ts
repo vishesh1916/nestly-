@@ -21,6 +21,7 @@ export interface ChatHistoryResponse {
 
 /** Server → client socket frames. */
 export type ChatSocketEvent =
+  | { type: "ready" }
   | { type: "message"; message: ChatMessage }
   | { type: "read"; userId: string; at: string }
   | { type: "error"; code: string; message: string };
