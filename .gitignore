@@ -40,3 +40,6 @@ blob-report/
 
 # local scratch
 screenshot-nestly.png
+
+# Vercel CLI local state
+.vercel/
