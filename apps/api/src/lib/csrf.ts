@@ -32,6 +32,7 @@ export function assertCsrf(request: FastifyRequest): void {
   // Sign-in endpoints create the session, so there is no token to compare yet.
   if (request.url.startsWith("/api/auth/otp/")) return;
   if (request.url.startsWith("/api/auth/dev/")) return;
+  if (request.url.startsWith("/api/auth/google")) return;
 
   const cookieValue = request.cookies[CSRF_COOKIE_NAME];
   const headerValue = request.headers[CSRF_HEADER_NAME];
