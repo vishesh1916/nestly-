@@ -61,6 +61,34 @@ test("a blocked member never appears in the deck", async ({ browser }) => {
   }
 });
 
+test("two smokers on the same budget still see each other", async ({ browser }) => {
+  const suffix = uniqueSuffix();
+  const aContext = await browser.newContext({ baseURL: BASE_URL });
+  const bContext = await browser.newContext({ baseURL: BASE_URL });
+
+  try {
+    // Both smoke: the smoking dealbreaker is one-way, so a smoker must still be
+    // shown another smoker instead of demanding a non-smoking candidate.
+    await createAccount(aContext, `smoke-a.${suffix}@example.com`, {
+      displayName: `Smoke A ${suffix}`,
+      smoker: true,
+    });
+    const nameB = uniqueName("Smoke B", suffix);
+    const b = await createAccount(bContext, `smoke-b.${suffix}@example.com`, {
+      displayName: nameB,
+      smoker: true,
+    });
+
+    const response = await aContext.request.get(`${BASE_URL}/api/discovery/deck?limit=25`);
+    expect(response.ok()).toBeTruthy();
+    const deck = (await response.json()) as DeckPayload;
+    expect(deck.candidates.map((candidate) => candidate.userId)).toContain(b.userId);
+  } finally {
+    await aContext.close();
+    await bContext.close();
+  }
+});
+
 test("a mutual like opens the it's-a-match modal", async ({ browser }) => {
   const suffix = uniqueSuffix();
   const viewerContext = await browser.newContext({ baseURL: BASE_URL });

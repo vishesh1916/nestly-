@@ -96,7 +96,13 @@ export function createDiscoveryRepository(client?: PrismaClient): DiscoveryRepos
                 EXTRACT(EPOCH FROM (cp."moveInDate" - mine."moveInDate")) / 86400.0
               ) <= ${MOVE_IN_WINDOW_DAYS}::double precision
           AND LEAST(cp."leaseMonths", mine."leaseMonths") >= ${MIN_LEASE_OVERLAP_MONTHS}::integer
-          AND (NOT mine.smoker OR cp.smoker = false)
+          /*
+           * Smoking is a one-way dealbreaker: a non-smoker is never shown a
+           * smoker, but a smoker is shown both. The previous polarity required
+           * every candidate to be a non-smoker, which emptied the deck for
+           * anyone who smokes (including two smokers who fit perfectly).
+           */
+          AND (mine.smoker OR cp.smoker = false)
           AND cp."petsAllowed" = mine."petsAllowed"
           AND NOT EXISTS (
             SELECT 1 FROM "Block" b

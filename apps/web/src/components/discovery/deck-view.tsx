@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   DISCOVERY_RADIUS_METERS,
   LIFESTYLE_DIMENSIONS,
+  MIN_LEASE_OVERLAP_MONTHS,
   MOVE_IN_WINDOW_DAYS,
   type DeckCandidate,
   type DeckResponse,
@@ -261,8 +262,18 @@ export function DeckView(): JSX.Element {
         <p className="label-caps text-forest-700">Deck finished</p>
         <h2 className="mt-1 font-display text-4xl leading-none">no more candidates</h2>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink/65">
-          Nobody fits your current filters within 25 km. Widen your budget range, move your
-          neighbourhood pin, or check back as more people join.
+          Everyone who fits your filters has been through the deck. The filters are strict
+          on purpose:
+        </p>
+        <ul className="mx-auto mt-3 max-w-xs space-y-1 text-left text-[12px] leading-relaxed text-ink/60">
+          <li>budget ranges overlap</li>
+          <li>move-in dates within {MOVE_IN_WINDOW_DAYS} days of yours</li>
+          <li>a lease of at least {MIN_LEASE_OVERLAP_MONTHS} months</li>
+          <li>within {DISCOVERY_RADIUS_METERS / 1000} km of your pin</li>
+          <li>smoking and pets agree both ways</li>
+        </ul>
+        <p className="mt-3 text-[12px] leading-relaxed text-ink/50">
+          Widening your budget or dates is the quickest way to see more people.
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           <ButtonLink href="/onboarding" size="sm">

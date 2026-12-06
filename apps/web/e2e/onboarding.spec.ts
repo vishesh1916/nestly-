@@ -43,7 +43,8 @@ test("a new member completes the fit test and gets a profile", async ({ context,
 
   await expect(page).toHaveURL(/\/profile$/);
   await expect(page.getByRole("heading", { name: displayName })).toBeVisible();
-  await expect(page.getByText("Compatibility profile")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Lifestyle" })).toBeVisible();
+  await expect(page.getByText("The basics")).toBeVisible();
 
   const profile = await context.request.get(`${BASE_URL}/api/profile/me`);
   expect(profile.ok()).toBeTruthy();
