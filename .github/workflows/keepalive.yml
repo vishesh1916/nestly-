@@ -5,6 +5,8 @@
 name: Keep the API warm
 
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
