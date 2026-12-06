@@ -2,7 +2,10 @@ import type { UserRecord } from "../modules/auth/types";
 
 declare module "fastify" {
   interface FastifyRequest {
+    /** Full row, loaded only by routes that need more than the id. */
     currentUser: UserRecord | null;
+    /** The id named by the verified session cookie (no database read). */
+    userId: string | null;
   }
 
   interface FastifyInstance {

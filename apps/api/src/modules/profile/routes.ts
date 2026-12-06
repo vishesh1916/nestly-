@@ -17,7 +17,7 @@ export const profileRoutes: FastifyPluginAsync<ProfileRoutesOptions> = async (
     "/me",
     { preHandler: app.authenticate },
     async (request, reply): Promise<void> => {
-      const profile = await service.getProfile(request.currentUser!.id);
+      const profile = await service.getProfile(request.userId!);
       reply.code(200).send(profile);
     },
   );
@@ -28,7 +28,7 @@ export const profileRoutes: FastifyPluginAsync<ProfileRoutesOptions> = async (
     async (request, reply): Promise<void> => {
       // LEGAL: .strict() rejects any field outside the living-preference whitelist.
       const input = compatibilityProfileSchema.parse(request.body);
-      const profile = await service.saveProfile(request.currentUser!.id, input);
+      const profile = await service.saveProfile(request.userId!, input);
       reply.code(200).send(profile);
     },
   );
@@ -38,7 +38,7 @@ export const profileRoutes: FastifyPluginAsync<ProfileRoutesOptions> = async (
     { preHandler: app.authenticate },
     async (request, reply): Promise<void> => {
       const basics = profileBasicsSchema.parse(request.body);
-      const profile = await service.updateBasics(request.currentUser!.id, basics);
+      const profile = await service.updateBasics(request.userId!, basics);
       reply.code(200).send(profile);
     },
   );
@@ -51,7 +51,7 @@ export const profileRoutes: FastifyPluginAsync<ProfileRoutesOptions> = async (
       if (!file) throw errors.validation("Attach an image file");
 
       const buffer = await file.toBuffer();
-      const result = await service.uploadAvatar(request.currentUser!.id, {
+      const result = await service.uploadAvatar(request.userId!, {
         buffer,
         mimetype: file.mimetype,
       });

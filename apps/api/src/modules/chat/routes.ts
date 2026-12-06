@@ -49,7 +49,7 @@ export const chatRoutes: FastifyPluginAsync<ChatRoutesOptions> = async (
       const params = matchParamsSchema.parse(request.params);
       const query = historyQuerySchema.parse(request.query);
       const history = await service.history(
-        request.currentUser!.id,
+        request.userId!,
         params.id,
         query.limit,
       );
@@ -63,7 +63,7 @@ export const chatRoutes: FastifyPluginAsync<ChatRoutesOptions> = async (
     async (request, reply): Promise<void> => {
       const params = matchParamsSchema.parse(request.params);
       const body = sendMessageSchema.parse(request.body);
-      const message = await service.send(request.currentUser!.id, params.id, body.body);
+      const message = await service.send(request.userId!, params.id, body.body);
       reply.code(201).send(message);
     },
   );
@@ -73,7 +73,7 @@ export const chatRoutes: FastifyPluginAsync<ChatRoutesOptions> = async (
     { preHandler: app.authenticate },
     async (request, reply): Promise<void> => {
       const params = matchParamsSchema.parse(request.params);
-      const result = await service.markRead(request.currentUser!.id, params.id);
+      const result = await service.markRead(request.userId!, params.id);
       reply.code(200).send(result);
     },
   );
@@ -82,7 +82,7 @@ export const chatRoutes: FastifyPluginAsync<ChatRoutesOptions> = async (
     "/notifications/summary",
     { preHandler: app.authenticate },
     async (request, reply): Promise<void> => {
-      const summary = await service.notifications(request.currentUser!.id);
+      const summary = await service.notifications(request.userId!);
       reply.code(200).send(summary);
     },
   );
@@ -99,9 +99,9 @@ export const chatRoutes: FastifyPluginAsync<ChatRoutesOptions> = async (
     { preHandler: app.authenticate },
     async (request, reply): Promise<void> => {
       const query = chatQuerySchema.parse(request.query);
-      await service.assertParticipant(query.matchId, request.currentUser!.id);
+      await service.assertParticipant(query.matchId, request.userId!);
       const token = await signChatToken(
-        request.currentUser!.id,
+        request.userId!,
         query.matchId,
         chatTokenSecret,
       );

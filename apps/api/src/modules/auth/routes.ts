@@ -108,9 +108,7 @@ export const authRoutes: FastifyPluginAsync<AuthRoutesOptions> = async (
     "/me",
     { preHandler: app.authenticate },
     async (request, reply): Promise<void> => {
-      const user = request.currentUser!;
-      const profileComplete =
-        user.profileComplete ?? (await service.profileComplete(user.id));
+      const { user, profileComplete } = await service.me(request.userId!);
       reply.header("cache-control", "no-store");
       reply.code(200).send({ user: toSessionUser(user), profileComplete });
     },

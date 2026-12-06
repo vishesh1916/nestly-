@@ -22,7 +22,7 @@ export const discoveryRoutes: FastifyPluginAsync<DiscoveryRoutesOptions> = async
     { preHandler: app.authenticate },
     async (request, reply): Promise<void> => {
       const query = deckQuerySchema.parse(request.query);
-      const deck = await options.service.getDeck(request.currentUser!.id, query.limit);
+      const deck = await options.service.getDeck(request.userId!, query.limit);
       reply.code(200).send(deck);
     },
   );

@@ -26,7 +26,7 @@ export const swipeRoutes: FastifyPluginAsync<SwipeRoutesOptions> = async (
     },
     async (request, reply): Promise<void> => {
       const body = swipeBodySchema.parse(request.body);
-      const result = await options.service.record(request.currentUser!.id, body);
+      const result = await options.service.record(request.userId!, body);
       reply.code(200).send(result);
     },
   );

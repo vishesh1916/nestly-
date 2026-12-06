@@ -19,7 +19,7 @@ export const moderationRoutes: FastifyPluginAsync<ModerationRoutesOptions> = asy
     { preHandler: app.authenticate },
     async (request, reply): Promise<void> => {
       const body = blockBodySchema.parse(request.body);
-      const result = await options.service.block(request.currentUser!.id, body.blockedId);
+      const result = await options.service.block(request.userId!, body.blockedId);
       reply.code(201).send(result);
     },
   );
@@ -30,7 +30,7 @@ export const moderationRoutes: FastifyPluginAsync<ModerationRoutesOptions> = asy
     async (request, reply): Promise<void> => {
       const params = blockParamsSchema.parse(request.params);
       const result = await options.service.unblock(
-        request.currentUser!.id,
+        request.userId!,
         params.blockedId,
       );
       reply.code(200).send(result);
@@ -41,7 +41,7 @@ export const moderationRoutes: FastifyPluginAsync<ModerationRoutesOptions> = asy
     "/blocks",
     { preHandler: app.authenticate },
     async (request, reply): Promise<void> => {
-      const result = await options.service.listBlocked(request.currentUser!.id);
+      const result = await options.service.listBlocked(request.userId!);
       reply.code(200).send(result);
     },
   );
@@ -56,7 +56,7 @@ export const moderationRoutes: FastifyPluginAsync<ModerationRoutesOptions> = asy
     },
     async (request, reply): Promise<void> => {
       const body = reportSchema.parse(request.body);
-      const result = await options.service.report(request.currentUser!.id, body);
+      const result = await options.service.report(request.userId!, body);
       reply.code(201).send(result);
     },
   );
@@ -65,7 +65,7 @@ export const moderationRoutes: FastifyPluginAsync<ModerationRoutesOptions> = asy
     "/reports",
     { preHandler: app.authenticate },
     async (request, reply): Promise<void> => {
-      const result = await options.service.listReports(request.currentUser!.id);
+      const result = await options.service.listReports(request.userId!);
       reply.code(200).send(result);
     },
   );

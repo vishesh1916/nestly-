@@ -28,6 +28,8 @@ export interface AuthService {
   signInWithGoogle(identity: GoogleIdentity): Promise<SessionResult>;
   /** Whether the member has saved the compatibility profile. */
   profileComplete(userId: string): Promise<boolean>;
+  /** Loads the signed-in member and their profile status for `/auth/me`. */
+  me(userId: string): Promise<{ user: UserRecord; profileComplete: boolean }>;
 }
 
 function displayNameFromEmail(email: string): string {
@@ -86,7 +88,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
 
     async verifyOtp(email, token) {
       const provider = activeProvider();
-      const result = await provider.verify(email, token);
+      await provider.verify(email, token);
       let user = await findOrCreateUser(email);
       if (user.verificationStatus === "UNVERIFIED") {
         // Proving control of the inbox upgrades the account to EMAIL_VERIFIED.
@@ -94,15 +96,9 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
         user = { ...user, verificationStatus: "EMAIL_VERIFIED" };
       }
 
-      if (provider.kind === "supabase") {
-        if (!result.accessToken) throw errors.authUnavailable();
-        const profileComplete = await repo.hasCompatibilityProfile(user.id);
-        return {
-          user,
-          cookie: { kind: "sb", token: result.accessToken },
-          profileComplete,
-        };
-      }
+      // Always mint the API's own signed session, whichever provider proved
+      // the email. Later requests then need no Supabase call and no user
+      // lookup just to learn who is signed in.
       return sessionFor(user);
     },
 
@@ -131,6 +127,14 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
 
     profileComplete(userId) {
       return repo.hasCompatibilityProfile(userId);
+    },
+
+    async me(userId) {
+      const user = await repo.findById(userId);
+      if (!user) throw errors.unauthenticated();
+      const profileComplete =
+        user.profileComplete ?? (await repo.hasCompatibilityProfile(userId));
+      return { user, profileComplete };
     },
   };
 }

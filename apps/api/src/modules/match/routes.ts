@@ -16,7 +16,7 @@ export const matchRoutes: FastifyPluginAsync<MatchRoutesOptions> = async (
     "/matches",
     { preHandler: app.authenticate },
     async (request, reply): Promise<void> => {
-      const result = await options.service.list(request.currentUser!.id);
+      const result = await options.service.list(request.userId!);
       reply.code(200).send(result);
     },
   );
@@ -26,7 +26,7 @@ export const matchRoutes: FastifyPluginAsync<MatchRoutesOptions> = async (
     { preHandler: app.authenticate },
     async (request, reply): Promise<void> => {
       const params = matchParamsSchema.parse(request.params);
-      const result = await options.service.getDetail(request.currentUser!.id, params.id);
+      const result = await options.service.getDetail(request.userId!, params.id);
       reply.code(200).send(result);
     },
   );

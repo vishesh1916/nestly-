@@ -81,6 +81,28 @@ describe("auth service (OTP only)", () => {
     expect(await verifyDevSession(session.cookie.token, SECRET)).toBe(session.user.id);
   });
 
+  it("issues the API's own signed session after a Supabase OTP", async () => {
+    // The provider proves the email; the cookie must then be locally
+    // verifiable, so later requests need neither Supabase nor a user lookup to
+    // establish who is signed in.
+    const provider = {
+      kind: "supabase" as const,
+      send: async () => undefined,
+      verify: async () => ({ accessToken: "supabase-access-token" }),
+    };
+    const supabaseAuth = createAuthService({
+      repo,
+      provider,
+      devProvider: null,
+      devSessionSecret: SECRET,
+    });
+
+    const session = await supabaseAuth.verifyOtp("supa@example.com", "123456");
+    expect(session.cookie.kind).toBe("dev");
+    expect(await verifyDevSession(session.cookie.token, SECRET)).toBe(session.user.id);
+    expect(session.cookie.token).not.toContain("supabase-access-token");
+  });
+
   it("derives a readable display name from the email", async () => {
     await signIn("rahul.sharma99@example.com");
     expect(repo.users[0]?.displayName).toBe("Rahul Sharma");
