@@ -50,11 +50,20 @@ export function createUserRepository(client?: PrismaClient): UserRepository {
 
     async findById(id) {
       const prisma = await db();
+      // One query answers both "who is this" and "is the profile complete",
+      // so `/auth/me` needs no second round trip to the database.
       const row = await prisma.user.findUnique({
         where: { id },
-        select: userSelect,
+        select: {
+          ...userSelect,
+          compatibility: { select: { userId: true } },
+        },
       });
-      return row ? toRecord(row) : null;
+      if (!row) return null;
+      return {
+        ...toRecord(row),
+        profileComplete: row.compatibility !== null,
+      };
     },
 
     async createWithEmail({ email, displayName }) {

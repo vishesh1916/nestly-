@@ -12,6 +12,8 @@ export interface UserRecord {
   isAdmin: boolean;
   isPaused: boolean;
   createdAt: Date;
+  /** Present when the row was loaded by id (joined with the compatibility profile). */
+  profileComplete?: boolean;
 }
 
 export interface CreateUserInput {
