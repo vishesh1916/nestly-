@@ -6,12 +6,14 @@ import { LandingExplainer } from "@/components/landing/landing-explainer";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Reveal } from "@/components/ui/reveal";
+import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { StickerBadge } from "@/components/ui/sticker";
 
 export default function LandingPage(): JSX.Element {
   return (
     <div className="min-h-screen">
       <IntroFilm />
+      <ScrollProgress />
 
       <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
         <Brand size="md" />
@@ -29,9 +31,9 @@ export default function LandingPage(): JSX.Element {
       </header>
 
       <main id="main">
-        <section className="mx-auto max-w-5xl px-5 pb-10 pt-4 sm:pt-8">
+        <section className="mx-auto max-w-5xl px-5 pb-5 pt-2 sm:pt-5">
           <div className="max-w-2xl">
-            <Reveal>
+            <Reveal variant="mask">
               <p className="label-caps text-forest-700">
                 Flatmate finder · {LAUNCH_MARKET}
               </p>
@@ -47,7 +49,7 @@ export default function LandingPage(): JSX.Element {
                 works: budget, dates, distance and daily habits. Verified people. Mutual
                 likes only.
               </p>
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-5 flex flex-wrap items-center gap-3">
                 <ButtonLink href="/auth" size="lg">
                   Create your profile
                 </ButtonLink>
@@ -55,7 +57,7 @@ export default function LandingPage(): JSX.Element {
                   How it works
                 </ButtonLink>
               </div>
-              <div className="mt-6 flex items-center gap-3">
+              <div className="mt-4 flex items-center gap-3">
                 <StickerBadge className="h-14 w-14" />
                 <p className="max-w-xs text-[11px] font-semibold uppercase leading-relaxed tracking-[0.12em] text-ink/50">
                   Living preferences only. No personality quiz, no protected
@@ -66,13 +68,13 @@ export default function LandingPage(): JSX.Element {
           </div>
         </section>
 
-        <section id="how" className="mx-auto max-w-5xl scroll-mt-20 px-5 py-10">
-          <Reveal>
+        <section id="how" className="mx-auto max-w-5xl scroll-mt-16 px-5 py-5">
+          <Reveal variant="tilt">
             <LandingExplainer />
           </Reveal>
         </section>
 
-        <section className="mx-auto max-w-5xl px-5 pb-14 pt-4">
+        <section className="mx-auto max-w-5xl px-5 pb-10 pt-3">
           <div className="grid gap-4 sm:grid-cols-3">
             {[
               {
@@ -88,8 +90,9 @@ export default function LandingPage(): JSX.Element {
                 body: "Chats are encrypted in transit and at rest. We do not claim end-to-end encryption until it ships.",
               },
             ].map((item, index) => (
-              <Reveal key={item.title} delay={index * 90}>
+              <Reveal key={item.title} delay={index * 110} variant="rise" className="h-full">
                 <Card className="h-full p-4">
+                  <span className="mb-2 block h-px w-8 bg-bloom-400" aria-hidden="true" />
                   <h3 className="text-sm font-bold uppercase tracking-[0.08em]">
                     {item.title}
                   </h3>
@@ -104,7 +107,7 @@ export default function LandingPage(): JSX.Element {
       </main>
 
       <footer className="border-t-2 border-ink/10">
-        <div className="mx-auto max-w-5xl px-5 py-8">
+        <div className="mx-auto max-w-5xl px-5 py-7">
           <Brand size="sm" />
           <p className="mt-3 max-w-2xl text-[11px] font-semibold uppercase leading-relaxed tracking-[0.1em] text-ink/45">
             {DISCLAIMER} {APP_NAME} is a matching platform, not a landlord or letting

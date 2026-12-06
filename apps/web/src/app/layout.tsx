@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import localFont from "next/font/local";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
@@ -43,6 +44,15 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body>
+        {/*
+          Runs before first paint. `js` gates the scroll-reveal hidden state, so
+          content is never invisible without JavaScript. `intro-pending` decides
+          — in the browser, before anything is painted — whether the landing
+          title card should play, which is why repeat visits never flash it.
+        */}
+        <Script id="nestly-boot" strategy="beforeInteractive">
+          {`(function(){var d=document.documentElement;d.classList.add("js");try{var seen=sessionStorage.getItem("nestly.intro.v1")==="1";var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(!seen&&!reduce&&location.pathname==="/"){d.classList.add("intro-pending");sessionStorage.setItem("nestly.intro.v1","1");}}catch(e){}})();`}
+        </Script>
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"

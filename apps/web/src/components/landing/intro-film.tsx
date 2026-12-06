@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
 
-const SEEN_KEY = "nestly.intro.v1";
 /** Stage leaves at 1.95 s, the curtain clears by 2.7 s. */
 const CURTAIN_MS = 1950;
 const DONE_MS = 2700;
@@ -11,29 +10,34 @@ const DONE_MS = 2700;
 /**
  * A title card, not a spinner: a hairline ring, three ticks of a countdown and
  * the wordmark tightening until a rule draws under it — then the whole frame
- * lifts. It runs once per browser session, is skipped entirely for anyone who
- * asked for reduced motion, and never blocks the page for long enough to read
- * about the product.
+ * lifts. It runs once per browser session.
+ *
+ * Whether it plays at all is decided by the boot script in the root layout,
+ * before the first paint (`html.intro-pending`), so a repeat visit never shows
+ * the overlay for a frame. The markup is still rendered on the server and
+ * hidden by CSS until that class is present, which keeps hydration identical.
  */
 export function IntroFilm(): JSX.Element | null {
   const [phase, setPhase] = useState<"hold" | "lifting" | "done">("hold");
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const seen = window.sessionStorage.getItem(SEEN_KEY) === "1";
+    const root = document.documentElement;
 
-    if (reduced || seen) {
+    if (!root.classList.contains("intro-pending")) {
       setPhase("done");
       return;
     }
 
-    window.sessionStorage.setItem(SEEN_KEY, "1");
     const lift = window.setTimeout(() => setPhase("lifting"), CURTAIN_MS);
-    const done = window.setTimeout(() => setPhase("done"), DONE_MS);
+    const done = window.setTimeout(() => {
+      root.classList.remove("intro-pending");
+      setPhase("done");
+    }, DONE_MS);
 
     return () => {
       window.clearTimeout(lift);
       window.clearTimeout(done);
+      root.classList.remove("intro-pending");
     };
   }, []);
 
