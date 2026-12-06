@@ -51,8 +51,16 @@ const optionalUrl = z.preprocess(
 
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  API_HOST: z.string().default("127.0.0.1"),
-  API_PORT: z.coerce.number().int().positive().default(4000),
+  /*
+   * Hosts such as Render inject PORT and route traffic to 0.0.0.0 only, so the
+   * defaults follow them instead of the local loopback.
+   */
+  API_HOST: z.string().default(process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1"),
+  API_PORT: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(Number(process.env.PORT ?? 4000)),
   API_PUBLIC_URL: z.string().url().default("http://127.0.0.1:4000"),
   WEB_ORIGIN: z.string().url().default("http://127.0.0.1:3000"),
 

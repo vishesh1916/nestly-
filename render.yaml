@@ -1,0 +1,71 @@
+# Render blueprint for the Nestly API.
+#
+# Render → New → Blueprint → pick this repository. Render reads this file,
+# builds the pnpm workspace, runs pending migrations on boot and serves the
+# bundled Fastify app. Fill the `sync: false` values in the dashboard; never
+# commit them.
+#
+# The web app lives on Vercel and proxies /api/* to this service, so
+# WEB_ORIGIN must be the exact Vercel URL (scheme + host, no trailing slash).
+
+services:
+  - type: web
+    name: nestly-api
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /healthz
+    buildCommand: >-
+      corepack enable &&
+      pnpm install --frozen-lockfile &&
+      pnpm db:generate &&
+      pnpm --filter @nestly/api build
+    # `migrate deploy` is idempotent, so it is safe on every boot and needs no
+    # paid pre-deploy step.
+    startCommand: pnpm db:migrate && node apps/api/dist/server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: API_HOST
+        value: 0.0.0.0
+
+      # Supabase Postgres. DATABASE_URL = pooled (port 6543, pgbouncer),
+      # DIRECT_URL = direct (port 5432). Migrations use DIRECT_URL.
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+
+      # Generated once by Render; rotate per environment.
+      - key: DEV_SESSION_SECRET
+        generateValue: true
+      - key: MESSAGE_ENCRYPTION_KEY
+        generateValue: true
+
+      # Exact public origin of the Vercel deployment.
+      - key: WEB_ORIGIN
+        sync: false
+      - key: API_PUBLIC_URL
+        sync: false
+
+      # Supabase Auth (email OTP) and Storage (avatars).
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_AVATAR_BUCKET
+        value: avatars
+
+      # Optional: Google sign-in, shared with the web app.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+
+      # Optional: multi-instance chat/queues. Single instance runs in memory.
+      - key: REDIS_URL
+        sync: false
