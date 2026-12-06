@@ -42,7 +42,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }): JSX.Element {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`}>
+    // The boot script adds `js` / `intro-pending` to <html> before hydration.
+    <html
+      lang="en"
+      className={`${display.variable} ${sans.variable}`}
+      suppressHydrationWarning
+    >
       <body>
         {/*
           Runs before first paint. `js` gates the scroll-reveal hidden state, so

@@ -33,7 +33,7 @@ export default function LandingPage(): JSX.Element {
       <main id="main">
         <section className="mx-auto max-w-5xl px-5 pb-5 pt-2 sm:pt-5">
           <div className="max-w-2xl">
-            <Reveal variant="mask">
+            <Reveal>
               <p className="label-caps text-forest-700">
                 Flatmate finder · {LAUNCH_MARKET}
               </p>
@@ -90,7 +90,7 @@ export default function LandingPage(): JSX.Element {
                 body: "Chats are encrypted in transit and at rest. We do not claim end-to-end encryption until it ships.",
               },
             ].map((item, index) => (
-              <Reveal key={item.title} delay={index * 110} variant="rise" className="h-full">
+              <Reveal key={item.title} delay={index * 110} className="h-full">
                 <Card className="h-full p-4">
                   <span className="mb-2 block h-px w-8 bg-bloom-400" aria-hidden="true" />
                   <h3 className="text-sm font-bold uppercase tracking-[0.08em]">

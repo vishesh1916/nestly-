@@ -1,41 +1,40 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/cn";
-
-type RevealVariant = "rise" | "mask" | "tilt";
 
 /**
  * Reveals its children the first time they scroll into view.
  *
- * The hidden state is gated behind `html.js` (set by the boot script in the root
- * layout), so with JavaScript disabled — or if hydration never happens — the
- * content is simply visible. The `mask` variant wipes text in with a clip path,
- * `tilt` lifts cards out of the page plane; both are pure CSS transitions, so
- * scrolling stays on the compositor.
+ * Anything already on screen when the page loads is shown immediately — an
+ * above-the-fold hero must never depend on an observer to become readable. The
+ * hidden state is gated behind `html.js` (set by the boot script), so without
+ * JavaScript the content is simply visible.
  */
 export function Reveal({
   children,
   className,
   delay = 0,
   variant = "rise",
-  as: Tag = "div",
 }: {
   children: React.ReactNode;
   className?: string;
   /** Stagger in milliseconds, for siblings that enter together. */
   delay?: number;
-  variant?: RevealVariant;
-  as?: "div" | "section" | "li";
+  variant?: "rise" | "tilt";
 }): JSX.Element {
-  const ref = useRef<HTMLElement | null>(null);
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
 
-    if (typeof IntersectionObserver === "undefined") {
-      element.classList.add("is-visible");
+    const rect = element.getBoundingClientRect();
+    const onScreen = rect.top < window.innerHeight && rect.bottom > 0;
+
+    if (onScreen || typeof IntersectionObserver === "undefined") {
+      setVisible(true);
       return;
     }
 
@@ -43,7 +42,7 @@ export function Reveal({
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          element.classList.add("is-visible");
+          setVisible(true);
           observer.disconnect();
         }
       },
@@ -57,14 +56,13 @@ export function Reveal({
   }, []);
 
   return (
-    <Tag
-      // The union of element types is safe here: every tag accepts these props.
-      ref={ref as never}
+    <div
+      ref={ref}
       data-reveal={variant}
       style={delay > 0 ? ({ "--reveal-delay": `${delay}ms` } as CSSProperties) : undefined}
-      className={cn("reveal", className)}
+      className={cn("reveal", visible && "is-visible", className)}
     >
       {children}
-    </Tag>
+    </div>
   );
 }
