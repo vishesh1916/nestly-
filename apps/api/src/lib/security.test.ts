@@ -3,7 +3,9 @@ import { csrfTokensMatch, generateCsrfToken } from "./csrf";
 import {
   decodeSessionCookieValue,
   encodeSessionCookieValue,
+  signChatToken,
   signDevSession,
+  verifyChatToken,
   verifyDevSession,
 } from "./session";
 
@@ -51,5 +53,18 @@ describe("session cookie", () => {
     const secret = "unit-test-secret-value";
     const token = await signDevSession("user-1", secret, -10);
     expect(await verifyDevSession(token, secret)).toBeNull();
+  });
+
+  it("cannot replay a chat token as a login session", async () => {
+    const secret = "unit-test-secret-value";
+    const chatToken = await signChatToken("user-1", "match-1", secret);
+    expect(await verifyDevSession(chatToken, secret)).toBeNull();
+    expect(await verifyDevSession(`v1.dev.${chatToken}`, secret)).toBeNull();
+  });
+
+  it("does not accept a login session as a chat token", async () => {
+    const secret = "unit-test-secret-value";
+    const session = await signDevSession("user-1", secret);
+    expect(await verifyChatToken(session, secret)).toBeNull();
   });
 });

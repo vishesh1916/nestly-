@@ -15,6 +15,7 @@ import {
   type ProfileResponse,
 } from "@nestly/shared";
 import { ApiError, apiFetch } from "@/lib/api";
+import { useSession } from "@/lib/session-context";
 import { formatCurrency, toDateInputValue } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -69,6 +70,7 @@ function toNumber(value: string): number {
 
 export function OnboardingWizard(): JSX.Element {
   const router = useRouter();
+  const { setSession } = useSession();
   const [step, setStep] = useState(0);
   const [state, setState] = useState<WizardState>(initialState);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -223,7 +225,7 @@ export function OnboardingWizard(): JSX.Element {
         });
       }
 
-      await apiFetch<ProfileResponse>("/profile/me", {
+      const saved = await apiFetch<ProfileResponse>("/profile/me", {
         method: "PATCH",
         body: JSON.stringify({
           displayName: state.displayName.trim(),
@@ -232,6 +234,9 @@ export function OnboardingWizard(): JSX.Element {
         }),
       });
 
+      // The landing page and header read this, so update the session before
+      // navigating: no stale "Create profile" button after onboarding.
+      setSession(saved.user, saved.profileComplete);
       router.push("/profile");
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Could not save your profile");

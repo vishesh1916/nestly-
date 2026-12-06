@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { APP_NAME } from "@nestly/shared";
+import { APP_NAME, type SessionUser } from "@nestly/shared";
 import { AppFrame } from "@/components/app-frame";
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { Button } from "@/components/ui/button";
@@ -11,15 +11,17 @@ import { IndexTabs } from "@/components/ui/index-tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError, apiFetch } from "@/lib/api";
+import { useSession } from "@/lib/session-context";
 
 interface AuthPayload {
-  user: { id: string; displayName: string };
+  user: SessionUser;
   csrfToken: string;
   profileComplete: boolean;
 }
 
 export default function AuthPage(): JSX.Element {
   const router = useRouter();
+  const { status, profileComplete, setSession } = useSession();
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -27,13 +29,16 @@ export default function AuthPage(): JSX.Element {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // The root SessionProvider already checks `/auth/me`; reuse its answer
+  // instead of firing a second request on every visit to this page.
   useEffect(() => {
-    apiFetch<{ user: unknown }>("/auth/me")
-      .then(() => router.replace("/discovery"))
-      .catch(() => undefined);
-  }, [router]);
+    if (status === "authenticated") {
+      router.replace(profileComplete ? "/discovery" : "/onboarding");
+    }
+  }, [status, profileComplete, router]);
 
   function finish(payload: AuthPayload): void {
+    setSession(payload.user, payload.profileComplete);
     router.replace(payload.profileComplete ? "/discovery" : "/onboarding");
   }
 

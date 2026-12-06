@@ -26,6 +26,8 @@ export interface AuthService {
   buildDevSession(user: UserRecord): Promise<SessionResult>;
   /** Sign in with an already-verified Google identity (verified by JWKS). */
   signInWithGoogle(identity: GoogleIdentity): Promise<SessionResult>;
+  /** Whether the member has saved the compatibility profile. */
+  profileComplete(userId: string): Promise<boolean>;
 }
 
 function displayNameFromEmail(email: string): string {
@@ -126,5 +128,9 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
     },
 
     buildDevSession: sessionFor,
+
+    profileComplete(userId) {
+      return repo.hasCompatibilityProfile(userId);
+    },
   };
 }

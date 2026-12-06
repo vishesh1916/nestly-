@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { jwtVerify, SignJWT } from "jose";
 import type { FastifyReply } from "fastify";
 
@@ -9,13 +10,16 @@ export type SessionCookie =
   | { kind: "dev"; token: string }
   | { kind: "sb"; token: string };
 
+/** A session token must never be accepted as any other kind of token. */
+const SESSION_SCOPE = "session";
+
 /** Signs a local (dev / demo-mode) session. */
 export async function signDevSession(
   userId: string,
   secret: string,
   ttlSeconds = SESSION_TTL_SECONDS,
 ): Promise<string> {
-  return new SignJWT({})
+  return new SignJWT({ scope: SESSION_SCOPE })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(userId)
     .setIssuer(ISSUER)
@@ -33,7 +37,11 @@ export async function verifyDevSession(
     const { payload } = await jwtVerify(token, new TextEncoder().encode(secret), {
       issuer: ISSUER,
     });
-    return typeof payload.sub === "string" ? payload.sub : null;
+    if (typeof payload.sub !== "string") return null;
+    // Tokens minted before the scope claim existed have no scope; anything that
+    // declares a non-session scope (a chat token) is rejected here.
+    if (payload.scope !== undefined && payload.scope !== SESSION_SCOPE) return null;
+    return payload.sub;
   } catch {
     return null;
   }
@@ -42,6 +50,17 @@ export async function verifyDevSession(
 export interface ChatTokenClaims {
   userId: string;
   matchId: string;
+}
+
+/**
+ * The chat token is signed with a key derived from the session secret, not the
+ * session secret itself. Even if the scope check were removed, a chat token
+ * could never verify as a session (or vice versa): the signing keys differ.
+ */
+function chatTokenKey(secret: string): Uint8Array {
+  return new Uint8Array(
+    createHmac("sha256", secret).update("nestly/chat-token/v1").digest(),
+  );
 }
 
 /**
@@ -61,7 +80,7 @@ export async function signChatToken(
     .setIssuer(ISSUER)
     .setIssuedAt()
     .setExpirationTime(Math.floor(Date.now() / 1000) + ttlSeconds)
-    .sign(new TextEncoder().encode(secret));
+    .sign(chatTokenKey(secret));
 }
 
 export async function verifyChatToken(
@@ -69,7 +88,7 @@ export async function verifyChatToken(
   secret: string,
 ): Promise<ChatTokenClaims | null> {
   try {
-    const { payload } = await jwtVerify(token, new TextEncoder().encode(secret), {
+    const { payload } = await jwtVerify(token, chatTokenKey(secret), {
       issuer: ISSUER,
     });
     if (

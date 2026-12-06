@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import localFont from "next/font/local";
+import { SessionProvider } from "@/lib/session-context";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
 
@@ -64,7 +65,7 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        {children}
+        <SessionProvider>{children}</SessionProvider>
       </body>
     </html>
   );

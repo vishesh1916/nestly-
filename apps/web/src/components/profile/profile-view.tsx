@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ProfileResponse, VerificationStatus } from "@nestly/shared";
 import { ApiError, apiFetch } from "@/lib/api";
+import { useSession } from "@/lib/session-context";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -17,6 +18,7 @@ const VERIFICATION_LABEL: Record<VerificationStatus, string> = {
 
 export function ProfileView(): JSX.Element {
   const router = useRouter();
+  const { clearSession } = useSession();
   const [profile, setProfile] = useState<ProfileResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -52,6 +54,7 @@ export function ProfileView(): JSX.Element {
     } catch {
       // Session may already be gone; send the user to sign-in regardless.
     } finally {
+      clearSession();
       router.replace("/auth");
     }
   }
