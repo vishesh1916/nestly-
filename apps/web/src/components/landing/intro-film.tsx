@@ -59,7 +59,7 @@ export function IntroFilm(): JSX.Element | null {
         </div>
         <p className="intro__word wordmark">nestly</p>
         <span className="intro__rule" />
-        <p className="intro__caption">Bengaluru · living preferences only</p>
+        <p className="intro__caption">India · living preferences only</p>
       </div>
     </div>
   );

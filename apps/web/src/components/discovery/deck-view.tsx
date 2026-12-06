@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
+  DISCOVERY_RADIUS_METERS,
   LIFESTYLE_DIMENSIONS,
+  MOVE_IN_WINDOW_DAYS,
   type DeckCandidate,
   type DeckResponse,
   type SwipeResponse,
@@ -37,6 +39,48 @@ function StatRow({ label, value }: { label: string; value: string }): JSX.Elemen
       <dt className="label-caps">{label}</dt>
       <dd className="text-right text-[13px] font-semibold">{value}</dd>
     </div>
+  );
+}
+
+/** Desktop-only sidebar: why the cards are in this order, and how to drive them. */
+function DeckAside(): JSX.Element {
+  const radiusKm = Math.round(DISCOVERY_RADIUS_METERS / 1000);
+  const steps = [
+    {
+      title: "1. Hard filters",
+      body: `Budget overlap, a move-in date within ${MOVE_IN_WINDOW_DAYS} days and ${radiusKm} km of your pin. Smoking and pets are checked here too.`,
+    },
+    {
+      title: "2. Fit score",
+      body: "The eight living habits, weighted. Cleanliness and sleep schedule carry the most.",
+    },
+    {
+      title: "3. Mutual likes",
+      body: "A like stays private until they like you back. Only then does a chat open.",
+    },
+  ];
+
+  return (
+    <aside className="hidden lg:sticky lg:top-24 lg:block">
+      <Card>
+        <p className="label-caps text-forest-700">How this deck is ordered</p>
+        <ol className="mt-3 space-y-3">
+          {steps.map((step) => (
+            <li key={step.title} className="text-[13px] leading-relaxed text-ink/65">
+              <span className="block font-bold text-ink">{step.title}</span>
+              {step.body}
+            </li>
+          ))}
+        </ol>
+      </Card>
+      <Card className="mt-4">
+        <p className="label-caps">Keyboard</p>
+        <p className="mt-2 text-[13px] leading-relaxed text-ink/65">
+          Left arrow passes, right arrow likes. Dragging the card does the same with a
+          thumb.
+        </p>
+      </Card>
+    </aside>
   );
 }
 
@@ -174,16 +218,16 @@ export function DeckView(): JSX.Element {
 
   if (loading) {
     return (
-      <>
+      <div className="mx-auto max-w-xl">
         <div className="mb-3 h-8 w-40 animate-pulse rounded-lg bg-ink/10" />
         <div className="h-[430px] animate-pulse rounded-card border-2 border-ink/10 bg-card/70" />
-      </>
+      </div>
     );
   }
 
   if (needsProfile) {
     return (
-      <Card className="text-center">
+      <Card className="mx-auto max-w-xl text-center">
         <p className="label-caps text-bloom-600">One step first</p>
         <h2 className="mt-1 font-display text-4xl leading-none">set your profile</h2>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink/65">
@@ -199,7 +243,7 @@ export function DeckView(): JSX.Element {
 
   if (error && !current) {
     return (
-      <Card>
+      <Card className="mx-auto max-w-xl">
         <p className="label-caps text-bloom-600">Something went wrong</p>
         <p role="alert" className="mt-2 text-sm text-ink/75">
           {error}
@@ -213,7 +257,7 @@ export function DeckView(): JSX.Element {
 
   if (!current) {
     return (
-      <Card className="text-center">
+      <Card className="mx-auto max-w-xl text-center">
         <p className="label-caps text-forest-700">Deck finished</p>
         <h2 className="mt-1 font-display text-4xl leading-none">no more candidates</h2>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink/65">
@@ -247,7 +291,7 @@ export function DeckView(): JSX.Element {
 
   return (
     <>
-      <div className="mb-3 flex items-baseline justify-between">
+      <div className="mb-3 flex items-baseline justify-between lg:max-w-[27rem]">
         <div>
           <p className="label-caps text-forest-700">Living matches</p>
           <h1 className="mt-1 font-display text-4xl leading-none text-ink">your deck</h1>
@@ -257,6 +301,8 @@ export function DeckView(): JSX.Element {
         </p>
       </div>
 
+      <div className="lg:grid lg:grid-cols-[minmax(0,27rem)_minmax(0,1fr)] lg:items-start lg:gap-12">
+      <div>
       <IndexTabs items={tabLabels} />
 
       <div className="relative">
@@ -397,6 +443,10 @@ export function DeckView(): JSX.Element {
           {error}
         </p>
       ) : null}
+      </div>
+
+      <DeckAside />
+      </div>
 
       <MatchModal match={match} onClose={closeMatch} />
     </>

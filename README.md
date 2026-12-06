@@ -8,11 +8,12 @@ a private, encrypted-at-rest chat.
 The product's differentiator is **match quality and trust**, not the swipe UI.
 
 - **Product name:** Nestly (`packages/shared/src/constants.ts` → `APP_NAME`)
-- **Launch market:** Bengaluru, India (`LAUNCH_MARKET`)
+- **Launch market:** India, live in nine cities (`LAUNCH_MARKET`, `LAUNCH_CITIES`)
 - **Currency:** INR `₹` (`CURRENCY`)
 
-Change those constants to rebrand or relaunch in another city, and
-`LAUNCH_NEIGHBOURHOODS` for the onboarding location chips.
+Change those constants to rebrand, and `LAUNCH_NEIGHBOURHOODS` to add or move
+cities and areas. The onboarding picker, the landing page's city strip and the
+25 km filter all read that one list.
 
 > **No sample data ships with the app.** There is no demo seed, no "demo user"
 > buttons and no hardcoded personas anywhere in the UI. Every account in the
@@ -162,9 +163,10 @@ the real email flow locally. Production never has that provider — see
 
 `/onboarding` is four steps:
 
-1. **Neighbourhood** — one-tap chips for 12 Bengaluru neighbourhoods, plus
-   "use my current location" and an optional map pin. No tiles are needed to
-   finish onboarding.
+1. **Neighbourhood** — pick a city, then one tap for the area: 38 areas across
+   Bengaluru, Mumbai, Delhi NCR, Pune, Hyderabad, Chennai, Kolkata, Ahmedabad
+   and Jaipur. "Use my current location" and an optional map pin sit below for
+   anyone outside those areas. No tiles are needed to finish onboarding.
 2. **Budget & dates** — monthly range, move-in date, lease length.
 3. **Fit test** — 14 questions across the eight lifestyle dimensions
    (cleanliness, sleep schedule, guests, noise, days at home, temperature,

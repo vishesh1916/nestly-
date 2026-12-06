@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function DiscoveryPage(): JSX.Element {
   return (
-    <AppFrame active="deck">
+    <AppFrame active="deck" wide>
       <DeckView />
     </AppFrame>
   );

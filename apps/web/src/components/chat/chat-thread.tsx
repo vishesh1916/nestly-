@@ -140,7 +140,7 @@ export function ChatThread({ matchId }: { matchId: string }): JSX.Element {
 
   if (error && messages.length === 0) {
     return (
-      <div className="paper-card p-5">
+      <div className="paper-card mx-auto max-w-xl p-5">
         <p role="alert" className="text-sm text-red-800">
           {error}
         </p>
@@ -152,7 +152,7 @@ export function ChatThread({ matchId }: { matchId: string }): JSX.Element {
   }
 
   return (
-    <div className="flex h-[calc(100vh-13rem)] flex-col">
+    <div className="flex h-[calc(100vh-13rem)] flex-col md:h-[calc(100vh-15rem)]">
       <div className="flex items-center justify-between gap-3 border-b-2 border-ink/10 pb-3">
         <div className="flex min-w-0 items-center gap-3">
           <ButtonLink href="/matches" variant="ghost" size="sm" aria-label="Back to matches">

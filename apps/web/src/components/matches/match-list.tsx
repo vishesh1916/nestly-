@@ -42,12 +42,14 @@ export function MatchList(): JSX.Element {
   }, [router]);
 
   if (matches === null) {
-    return <div className="h-40 animate-pulse rounded-card border-2 border-ink/10 bg-card/70" />;
+    return (
+      <div className="mx-auto h-40 max-w-xl animate-pulse rounded-card border-2 border-ink/10 bg-card/70" />
+    );
   }
 
   if (error) {
     return (
-      <Card>
+      <Card className="mx-auto max-w-xl">
         <p role="alert" className="text-sm text-red-800">
           {error}
         </p>
@@ -57,7 +59,7 @@ export function MatchList(): JSX.Element {
 
   if (matches.length === 0) {
     return (
-      <Card className="text-center">
+      <Card className="mx-auto max-w-xl text-center">
         <p className="label-caps text-forest-700">Nothing yet</p>
         <h2 className="mt-1 font-display text-4xl leading-none">no matches yet</h2>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink/65">
@@ -72,7 +74,7 @@ export function MatchList(): JSX.Element {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="grid gap-3 md:grid-cols-2 md:gap-4">
       {matches.map((match) => (
         <Link
           key={match.id}
@@ -134,7 +136,7 @@ export function MatchList(): JSX.Element {
         </Link>
       ))}
 
-      <Disclaimer />
+      <Disclaimer className="md:col-span-2" />
     </div>
   );
 }

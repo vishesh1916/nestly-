@@ -28,7 +28,7 @@ const ITEMS: Array<{ key: NavSection; href: string; label: string; icon: JSX.Ele
   {
     key: "profile",
     href: "/profile",
-    label: "Me",
+    label: "Profile",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" stroke="currentColor">
         <circle cx="12" cy="8.5" r="3.6" />
@@ -38,11 +38,41 @@ const ITEMS: Array<{ key: NavSection; href: string; label: string; icon: JSX.Ele
   },
 ];
 
+/**
+ * The same three destinations as the phone tab bar, laid out as inline links
+ * for desktop, where a bar pinned to the bottom of a browser window reads as a
+ * ported mobile app rather than a website.
+ */
+export function DesktopNav({ active }: { active?: NavSection }): JSX.Element {
+  return (
+    <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+      {ITEMS.map((item) => {
+        const isActive = item.key === active;
+        return (
+          <Link
+            key={item.key}
+            href={item.href}
+            aria-current={isActive ? "page" : undefined}
+            className={cn(
+              "rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] transition-colors",
+              isActive
+                ? "bg-bloom-300 text-ink"
+                : "text-ink/55 hover:bg-ink/5 hover:text-ink",
+            )}
+          >
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
 export function BottomNav({ active }: { active?: NavSection }): JSX.Element {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-ink/10 bg-paper/95 backdrop-blur"
+      className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-ink/10 bg-paper/95 backdrop-blur md:hidden"
     >
       <ul className="mx-auto flex max-w-md items-stretch justify-between px-4 pb-[env(safe-area-inset-bottom)]">
         {ITEMS.map((item) => {

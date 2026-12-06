@@ -21,7 +21,7 @@ export function IndexTabs({
           <div
             key={`${label}-${index}`}
             className={cn(
-              "min-w-0 flex-1 truncate rounded-t-xl border-2 border-b-0 px-2 text-center text-[10px] font-bold uppercase tracking-[0.16em] transition-all",
+              "min-w-0 flex-1 truncate rounded-t-xl border-2 border-b-0 px-1 text-center text-[9px] font-bold uppercase tracking-[0.06em] transition-all sm:px-2 sm:text-[10px] sm:tracking-[0.16em]",
               active
                 ? "border-ink/15 bg-card pb-1.5 pt-2 text-ink/70"
                 : "border-ink/10 bg-paperDeep/80 pb-1 pt-1.5 text-ink/40",

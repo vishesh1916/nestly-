@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function ProfilePage(): JSX.Element {
   return (
-    <AppFrame active="profile">
+    <AppFrame active="profile" wide>
       <ProfileView />
     </AppFrame>
   );

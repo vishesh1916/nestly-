@@ -10,7 +10,7 @@
 
 export const APP_NAME = "Nestly";
 export const APP_TAGLINE = "Find a flatmate who actually fits how you live.";
-export const LAUNCH_MARKET = "Bengaluru, India";
+export const LAUNCH_MARKET = "India";
 export const CURRENCY = {
   code: "INR",
   symbol: "\u20B9",
@@ -26,31 +26,65 @@ export const BIO_WARNING =
   "Keep your bio to how you live and what you are looking for. Do not include protected characteristics; your bio is never used for matching.";
 
 /**
- * Launch-city neighbourhoods offered during onboarding. Picking one is a
+ * Neighbourhoods offered during onboarding, grouped by city. Picking one is a
  * single tap instead of finding yourself on a map, and the coordinates are
- * real so the 25 km filter works immediately.
+ * real so the 25 km filter works immediately. Adding a city means adding its
+ * areas here and nothing else: the picker and the landing page both read this
+ * list.
  */
 export interface LaunchNeighbourhood {
   id: string;
+  city: string;
   name: string;
   lat: number;
   lng: number;
 }
 
 export const LAUNCH_NEIGHBOURHOODS = [
-  { id: "indiranagar", name: "Indiranagar", lat: 12.9784, lng: 77.6408 },
-  { id: "koramangala", name: "Koramangala", lat: 12.9352, lng: 77.6245 },
-  { id: "hsr-layout", name: "HSR Layout", lat: 12.9121, lng: 77.6446 },
-  { id: "jayanagar", name: "Jayanagar", lat: 12.9308, lng: 77.5838 },
-  { id: "malleshwaram", name: "Malleshwaram", lat: 13.0055, lng: 77.5692 },
-  { id: "rajajinagar", name: "Rajajinagar", lat: 12.9916, lng: 77.552 },
-  { id: "hebbal", name: "Hebbal", lat: 13.0358, lng: 77.597 },
-  { id: "whitefield", name: "Whitefield", lat: 12.9698, lng: 77.75 },
-  { id: "marathahalli", name: "Marathahalli", lat: 12.9591, lng: 77.6974 },
-  { id: "bellandur", name: "Bellandur", lat: 12.9255, lng: 77.6787 },
-  { id: "electronic-city", name: "Electronic City", lat: 12.8452, lng: 77.6602 },
-  { id: "yelahanka", name: "Yelahanka", lat: 13.1007, lng: 77.5963 },
+  { id: "indiranagar", city: "Bengaluru", name: "Indiranagar", lat: 12.9784, lng: 77.6408 },
+  { id: "koramangala", city: "Bengaluru", name: "Koramangala", lat: 12.9352, lng: 77.6245 },
+  { id: "hsr-layout", city: "Bengaluru", name: "HSR Layout", lat: 12.9121, lng: 77.6446 },
+  { id: "whitefield", city: "Bengaluru", name: "Whitefield", lat: 12.9698, lng: 77.75 },
+  { id: "jayanagar", city: "Bengaluru", name: "Jayanagar", lat: 12.9308, lng: 77.5838 },
+  { id: "malleshwaram", city: "Bengaluru", name: "Malleshwaram", lat: 13.0055, lng: 77.5692 },
+  { id: "hebbal", city: "Bengaluru", name: "Hebbal", lat: 13.0358, lng: 77.597 },
+  { id: "electronic-city", city: "Bengaluru", name: "Electronic City", lat: 12.8452, lng: 77.6602 },
+  { id: "andheri-west", city: "Mumbai", name: "Andheri West", lat: 19.1364, lng: 72.8296 },
+  { id: "bandra", city: "Mumbai", name: "Bandra", lat: 19.0596, lng: 72.8295 },
+  { id: "powai", city: "Mumbai", name: "Powai", lat: 19.1197, lng: 72.9051 },
+  { id: "thane", city: "Mumbai", name: "Thane", lat: 19.2183, lng: 72.9781 },
+  { id: "vashi", city: "Mumbai", name: "Vashi", lat: 19.0771, lng: 72.9986 },
+  { id: "saket", city: "Delhi NCR", name: "Saket", lat: 28.5245, lng: 77.2066 },
+  { id: "dwarka", city: "Delhi NCR", name: "Dwarka", lat: 28.5921, lng: 77.046 },
+  { id: "noida-62", city: "Delhi NCR", name: "Noida Sector 62", lat: 28.627, lng: 77.3719 },
+  { id: "gurugram", city: "Delhi NCR", name: "Gurugram", lat: 28.4595, lng: 77.0266 },
+  { id: "indirapuram", city: "Delhi NCR", name: "Indirapuram", lat: 28.6421, lng: 77.3716 },
+  { id: "koregaon-park", city: "Pune", name: "Koregaon Park", lat: 18.5362, lng: 73.8939 },
+  { id: "hinjewadi", city: "Pune", name: "Hinjewadi", lat: 18.5913, lng: 73.7389 },
+  { id: "kharadi", city: "Pune", name: "Kharadi", lat: 18.5515, lng: 73.9432 },
+  { id: "baner", city: "Pune", name: "Baner", lat: 18.559, lng: 73.7868 },
+  { id: "gachibowli", city: "Hyderabad", name: "Gachibowli", lat: 17.4401, lng: 78.3489 },
+  { id: "madhapur", city: "Hyderabad", name: "Madhapur", lat: 17.4483, lng: 78.3915 },
+  { id: "kukatpally", city: "Hyderabad", name: "Kukatpally", lat: 17.4849, lng: 78.4138 },
+  { id: "secunderabad", city: "Hyderabad", name: "Secunderabad", lat: 17.4399, lng: 78.4983 },
+  { id: "adyar", city: "Chennai", name: "Adyar", lat: 13.0067, lng: 80.257 },
+  { id: "velachery", city: "Chennai", name: "Velachery", lat: 12.975, lng: 80.221 },
+  { id: "anna-nagar", city: "Chennai", name: "Anna Nagar", lat: 13.085, lng: 80.2101 },
+  { id: "thoraipakkam", city: "Chennai", name: "Thoraipakkam", lat: 12.94, lng: 80.235 },
+  { id: "salt-lake", city: "Kolkata", name: "Salt Lake", lat: 22.5867, lng: 88.4172 },
+  { id: "ballygunge", city: "Kolkata", name: "Ballygunge", lat: 22.524, lng: 88.3653 },
+  { id: "new-town", city: "Kolkata", name: "New Town", lat: 22.58, lng: 88.46 },
+  { id: "navrangpura", city: "Ahmedabad", name: "Navrangpura", lat: 23.0366, lng: 72.5611 },
+  { id: "satellite", city: "Ahmedabad", name: "Satellite", lat: 23.03, lng: 72.51 },
+  { id: "bopal", city: "Ahmedabad", name: "Bopal", lat: 23.03, lng: 72.47 },
+  { id: "malviya-nagar", city: "Jaipur", name: "Malviya Nagar", lat: 26.8537, lng: 75.812 },
+  { id: "vaishali-nagar", city: "Jaipur", name: "Vaishali Nagar", lat: 26.91, lng: 75.74 },
 ] as const satisfies readonly LaunchNeighbourhood[];
+
+/** Cities that have at least one launch neighbourhood, in listing order. */
+export const LAUNCH_CITIES = Array.from(
+  new Set(LAUNCH_NEIGHBOURHOODS.map((neighbourhood) => neighbourhood.city)),
+);
 
 /** Stage 1 matching constants. */
 export const DISCOVERY_RADIUS_METERS = 25_000; // 25 km

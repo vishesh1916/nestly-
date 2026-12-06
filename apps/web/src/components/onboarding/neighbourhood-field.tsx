@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { LAUNCH_NEIGHBOURHOODS, type GeoPoint } from "@nestly/shared";
+import { LAUNCH_CITIES, LAUNCH_NEIGHBOURHOODS, type GeoPoint } from "@nestly/shared";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 
@@ -30,6 +30,11 @@ export function NeighbourhoodField({
   onError,
 }: NeighbourhoodFieldProps): JSX.Element {
   const [showMap, setShowMap] = useState(false);
+  // Start on the city of the saved area, so editing keeps you where you were.
+  const [city, setCity] = useState<string>(
+    () => LAUNCH_NEIGHBOURHOODS.find((item) => item.id === selectedId)?.city ?? LAUNCH_CITIES[0],
+  );
+  const areas = LAUNCH_NEIGHBOURHOODS.filter((item) => item.city === city);
 
   function useCurrentLocation(): void {
     if (!("geolocation" in navigator)) {
@@ -54,8 +59,38 @@ export function NeighbourhoodField({
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-        {LAUNCH_NEIGHBOURHOODS.map((neighbourhood) => {
+      <div
+        role="group"
+        aria-label="City"
+        className="-mx-1 flex flex-wrap gap-1.5 px-1"
+      >
+        {LAUNCH_CITIES.map((cityName) => {
+          const active = city === cityName;
+          return (
+            <button
+              key={cityName}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setCity(cityName)}
+              className={cn(
+                "rounded-full border-2 px-3 py-1 text-[12px] font-semibold transition-colors",
+                active
+                  ? "border-ink bg-ink text-paper"
+                  : "border-ink/15 bg-card text-ink/70 hover:border-ink/35",
+              )}
+            >
+              {cityName}
+            </button>
+          );
+        })}
+      </div>
+
+      <div
+        role="group"
+        aria-label={`Neighbourhoods in ${city}`}
+        className="grid grid-cols-2 gap-1.5 sm:grid-cols-3"
+      >
+        {areas.map((neighbourhood) => {
           const active = selectedId === neighbourhood.id;
           return (
             <button
@@ -91,7 +126,10 @@ export function NeighbourhoodField({
       {value ? (
         <p className="text-xs text-ink/55">
           {selectedId
-            ? LAUNCH_NEIGHBOURHOODS.find((item) => item.id === selectedId)?.name
+            ? (() => {
+                const area = LAUNCH_NEIGHBOURHOODS.find((item) => item.id === selectedId);
+                return area ? `${area.city}, ${area.name}` : "Custom pin";
+              })()
             : "Custom pin"}{" "}
           · {value.lat.toFixed(4)}, {value.lng.toFixed(4)}
         </p>

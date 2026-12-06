@@ -26,7 +26,9 @@ import { NeighbourhoodField } from "./neighbourhood-field";
 import { QuestionField } from "./question-field";
 import { StepProgress } from "./step-progress";
 
-const STEPS = ["Neighbourhood", "Budget & dates", "Fit test", "You"] as const;
+// Short labels: the strip is four tabs wide on a 390px phone, and a truncated
+// tab reads as a bug. The page heading carries the full wording.
+const STEPS = ["Area", "Budget", "Fit test", "You"] as const;
 
 interface WizardState {
   location: GeoPoint | null;

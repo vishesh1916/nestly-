@@ -88,7 +88,8 @@ export function ProfileView(): JSX.Element {
   const { user, compatibility } = profile;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:items-start lg:gap-10 lg:space-y-0">
+      <div className="space-y-4">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-ink/15 bg-bloom-100 font-display text-2xl text-bloom-600">
@@ -140,6 +141,9 @@ export function ProfileView(): JSX.Element {
         </Button>
       </div>
 
+      </div>
+
+      <div>
       <IndexTabs items={["Profile", "Lifestyle", "Safety"]} />
 
       <Card className="rounded-tl-none">
@@ -236,6 +240,7 @@ export function ProfileView(): JSX.Element {
           account until a person has read them.
         </p>
       </Card>
+      </div>
     </div>
   );
 }
