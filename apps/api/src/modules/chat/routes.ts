@@ -116,6 +116,25 @@ export const chatRoutes: FastifyPluginAsync<ChatRoutesOptions> = async (
       if (socket.readyState === 1) socket.send(JSON.stringify(event));
     }
 
+    /**
+     * Close a rejected socket. The close frame is sent first so the client can
+     * read the reason, then the TCP connection is forced shut shortly after:
+     * proxies in front of the API do not always forward the close frame, which
+     * would otherwise leave the browser socket hanging open.
+     */
+    function reject(code: number, reason: string, event?: ChatSocketEvent): void {
+      if (event) send(event);
+      socket.close(code, reason);
+      const timer = setTimeout(() => {
+        try {
+          socket.terminate();
+        } catch {
+          // Already gone.
+        }
+      }, 1_000);
+      timer.unref?.();
+    }
+
     // Frames can arrive while the session and membership checks below are still
     // awaiting, so the listener is attached straight away and anything that
     // lands early is queued until the pipeline is ready instead of dropped.
@@ -155,7 +174,11 @@ export const chatRoutes: FastifyPluginAsync<ChatRoutesOptions> = async (
 
     const parsedQuery = socketQuerySchema.safeParse(request.query);
     if (!parsedQuery.success) {
-      socket.close(1008, "matchId is required");
+      reject(1008, "matchId is required", {
+        type: "error",
+        code: "VALIDATION_ERROR",
+        message: "This chat link is invalid.",
+      });
       return;
     }
     const { matchId, token: tokenParam } = parsedQuery.data;
@@ -166,7 +189,11 @@ export const chatRoutes: FastifyPluginAsync<ChatRoutesOptions> = async (
     if (tokenParam) {
       const claims = await verifyChatToken(tokenParam, chatTokenSecret);
       if (!claims || claims.matchId !== matchId) {
-        socket.close(1008, "unauthenticated");
+        reject(1008, "unauthenticated", {
+          type: "error",
+          code: "UNAUTHENTICATED",
+          message: "Sign in again to open this chat.",
+        });
         return;
       }
       userId = claims.userId;
@@ -176,7 +203,11 @@ export const chatRoutes: FastifyPluginAsync<ChatRoutesOptions> = async (
     }
 
     if (!userId) {
-      socket.close(1008, "unauthenticated");
+      reject(1008, "unauthenticated", {
+        type: "error",
+        code: "UNAUTHENTICATED",
+        message: "Sign in again to open this chat.",
+      });
       return;
     }
 
@@ -184,7 +215,11 @@ export const chatRoutes: FastifyPluginAsync<ChatRoutesOptions> = async (
       await service.assertParticipant(matchId, userId);
     } catch {
       // Non-participants get 403 on HTTP and a policy-violation close here.
-      socket.close(1008, "forbidden");
+      reject(1008, "forbidden", {
+        type: "error",
+        code: "FORBIDDEN",
+        message: "You are not part of this conversation.",
+      });
       return;
     }
 
