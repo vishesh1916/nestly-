@@ -77,6 +77,22 @@ services:
       - key: GOOGLE_CLIENT_ID
         sync: false
 
-      # Optional: multi-instance chat/queues. Single instance runs in memory.
+      # Cache (swipe sets, daily swipe counter) and chat Pub/Sub. When this is
+      # unreachable the API logs a warning and runs single-process in memory,
+      # so it is safe to remove. Wired from the free Key Value instance below
+      # over Render's private network: no password, same region required.
       - key: REDIS_URL
-        sync: false
+        fromService:
+          type: keyvalue
+          name: nestly-redis
+          property: connectionString
+
+  # Free Redis-compatible cache (25 MB, in-memory only, no persistence).
+  # `ipAllowList: []` means internal connections only, which is what a private
+  # network URL needs; there is nothing to open to the public internet.
+  - type: keyvalue
+    name: nestly-redis
+    plan: free
+    region: singapore
+    ipAllowList: []
+    maxmemoryPolicy: allkeys-lru
