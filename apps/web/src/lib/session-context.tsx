@@ -16,7 +16,7 @@ export interface MeResponse {
   profileComplete: boolean;
 }
 
-type SessionStatus = "guest" | "authenticated";
+type SessionStatus = "loading" | "guest" | "authenticated";
 
 interface SessionState {
   status: SessionStatus;
@@ -63,13 +63,15 @@ function clearCache(): void {
 }
 
 /**
- * One source of truth for "who is signed in" on the client. It starts as guest
- * so server and client render the same first paint, hydrates a cached member
- * immediately when one exists, then revalidates against `/api/auth/me`.
+ * One source of truth for "who is signed in" on the client. It starts as
+ * `loading` so server and client render the same first paint, hydrates a
+ * cached member immediately when one exists, then revalidates against
+ * `/api/auth/me`. The landing page uses `loading` to hold back the signed-out
+ * CTA, so a signed-in member never sees "Create profile" while it resolves.
  */
 export function SessionProvider({ children }: { children: React.ReactNode }): JSX.Element {
   const [state, setState] = useState<SessionState>({
-    status: "guest",
+    status: "loading",
     user: null,
     profileComplete: false,
   });
@@ -91,8 +93,15 @@ export function SessionProvider({ children }: { children: React.ReactNode }): JS
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
         clearSession();
+        return;
       }
-      // A network error keeps the cached state rather than logging the user out.
+      // A network error keeps the cached member rather than logging them out;
+      // with no cache to trust, settle on the signed-out view.
+      setState((prev) =>
+        prev.status === "authenticated"
+          ? prev
+          : { status: "guest", user: null, profileComplete: false },
+      );
     }
   }, [setSession, clearSession]);
 

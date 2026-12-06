@@ -39,7 +39,12 @@ export function LandingHeaderActions(): JSX.Element {
         House rules
       </Link>
 
-      {member ? (
+      {status === "loading" ? (
+        <span
+          aria-hidden
+          className="h-9 w-28 animate-pulse rounded-full border-2 border-ink/10 bg-ink/5"
+        />
+      ) : member ? (
         <>
           <Link href="/matches" className={NAV_LINK}>
             Matches
@@ -112,6 +117,8 @@ export function LandingHero(): JSX.Element {
     );
   }
 
+  const checking = status === "loading";
+
   return (
     <Reveal>
       <p className="label-caps text-forest-700">Flatmate finder · {LAUNCH_MARKET}</p>
@@ -127,14 +134,21 @@ export function LandingHero(): JSX.Element {
         ranked on how you actually keep a flat: cleaning, sleep, guests, noise. A chat
         opens when you both swipe right.
       </p>
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <ButtonLink href="/auth" size="lg">
-          Create your profile
-        </ButtonLink>
-        <ButtonLink href="#how" variant="secondary" size="lg">
-          How it works
-        </ButtonLink>
-      </div>
+      {checking ? (
+        <div className="mt-6 flex flex-wrap items-center gap-3" aria-hidden>
+          <span className="h-12 w-44 animate-pulse rounded-full border-2 border-ink/10 bg-ink/5" />
+          <span className="h-12 w-36 animate-pulse rounded-full border-2 border-ink/10 bg-ink/5" />
+        </div>
+      ) : (
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <ButtonLink href="/auth" size="lg">
+            Create your profile
+          </ButtonLink>
+          <ButtonLink href="#how" variant="secondary" size="lg">
+            How it works
+          </ButtonLink>
+        </div>
+      )}
     </Reveal>
   );
 }
@@ -259,6 +273,9 @@ export function LandingMemberCard(): JSX.Element {
 /** Footer sign-in link becomes the member's profile shortcut. */
 export function LandingFooterAction(): JSX.Element {
   const { status } = useSession();
+  if (status === "loading") {
+    return <span className="text-ink/30">Account</span>;
+  }
   return (
     <Link href={status === "authenticated" ? "/profile" : "/auth"} className="hover:text-ink">
       {status === "authenticated" ? "Your profile" : "Sign in"}
