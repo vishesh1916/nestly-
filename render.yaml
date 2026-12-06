@@ -17,8 +17,11 @@ services:
     branch: main
     autoDeploy: true
     healthCheckPath: /healthz
+    # pnpm is installed explicitly: there is no `packageManager` field in
+    # package.json, so corepack would otherwise pick an arbitrary version and
+    # `--frozen-lockfile` would disagree with the lockfile.
     buildCommand: >-
-      corepack enable &&
+      npm install -g pnpm@12.4.2 &&
       pnpm install --frozen-lockfile &&
       pnpm db:generate &&
       pnpm --filter @nestly/api build
