@@ -1,0 +1,32 @@
+{
+  "name": "nestly",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nestly — flatmate and room finder that matches on living preferences only.",
+  "scripts": {
+    "dev": "pnpm -r --parallel --if-present run dev",
+    "dev:full": "docker compose up -d --wait && pnpm dev",
+    "infra:up": "docker compose up -d --wait",
+    "infra:down": "docker compose down",
+    "infra:reset": "docker compose down -v",
+    "build": "pnpm -r --if-present run build",
+    "test": "pnpm -r --if-present run test",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "db:generate": "prisma generate --schema prisma/schema.prisma",
+    "db:migrate": "prisma migrate deploy --schema prisma/schema.prisma",
+    "db:migrate:dev": "prisma migrate dev --schema prisma/schema.prisma",
+    "db:studio": "prisma studio --schema prisma/schema.prisma",
+    "setup": "pnpm install && prisma generate --schema prisma/schema.prisma"
+  },
+  "devDependencies": {
+    "@prisma/client": "5.22.0",
+    "@types/node": "22.10.2",
+    "dotenv": "16.4.7",
+    "prisma": "5.22.0",
+    "tsx": "4.19.2",
+    "typescript": "5.7.2"
+  },
+  "engines": {
+    "node": ">=20.11.0"
+  }
+}

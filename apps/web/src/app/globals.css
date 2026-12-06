@@ -1,0 +1,295 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply text-ink antialiased;
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    /* Printed-paper feel: a fine halftone dot grid on warm stock. */
+    background-color: #f2e7d3;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(27, 26, 23, 0.12) 1px, transparent 0),
+      radial-gradient(circle at 1px 1px, rgba(27, 26, 23, 0.05) 1px, transparent 0);
+    background-size: 14px 14px, 34px 34px;
+    background-position: 0 0, 7px 7px;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-[3px] ring-forest-700 ring-offset-2 ring-offset-paper;
+  }
+
+  input[type="range"] {
+    accent-color: #ec4b9b;
+  }
+
+  ::selection {
+    background-color: #f9c9df;
+    color: #1b1a17;
+  }
+}
+
+@layer components {
+  .paper-card {
+    @apply rounded-card border-2 border-ink/10 bg-card shadow-lift;
+  }
+
+  .label-caps {
+    @apply text-[11px] font-bold uppercase tracking-[0.2em] text-ink/55;
+  }
+
+  .rule-dashed {
+    @apply border-t border-dashed border-ink/20;
+  }
+
+  .wordmark {
+    @apply font-display lowercase leading-none text-bloom-500;
+    text-shadow: 3px 3px 0 #2f5d43;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .press {
+    transition:
+      transform 120ms ease,
+      box-shadow 120ms ease;
+  }
+
+  .press:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Opening title card (landing page only)
+   -------------------------------------------------------------------------- */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background-color: #f2e7d3;
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(27, 26, 23, 0.12) 1px,
+    transparent 0
+  );
+  background-size: 14px 14px;
+  opacity: 1;
+  transition:
+    opacity 760ms cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 760ms linear;
+}
+
+.intro--lift {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.intro__stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 0 24px;
+  text-align: center;
+  animation: intro-arrive 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition:
+    transform 900ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 900ms ease;
+}
+
+.intro--lift .intro__stage {
+  transform: scale(1.05);
+  filter: blur(2px);
+}
+
+.intro__ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border: 1px solid rgba(27, 26, 23, 0.28);
+  border-radius: 999px;
+}
+
+.intro__ring::before {
+  content: "";
+  position: absolute;
+  inset: -13px;
+  border: 1px dashed rgba(27, 26, 23, 0.22);
+  border-radius: 999px;
+  animation: intro-turn 7s linear infinite;
+}
+
+.intro__ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border-top: 2px solid #ec4b9b;
+  animation: intro-turn 1.9s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.intro__tick {
+  position: absolute;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: rgba(27, 26, 23, 0.55);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  animation: intro-count 900ms ease-in-out both;
+}
+
+.intro__word {
+  font-size: clamp(2.6rem, 9vw, 4.2rem);
+  letter-spacing: 0.05em;
+  animation: intro-word 1750ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.intro__rule {
+  display: block;
+  width: min(300px, 68vw);
+  height: 1px;
+  background: rgba(27, 26, 23, 0.32);
+  transform-origin: center;
+  animation: intro-rule 900ms cubic-bezier(0.65, 0, 0.35, 1) 820ms both;
+}
+
+.intro__caption {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(27, 26, 23, 0.42);
+  animation: intro-arrive 900ms ease 1080ms both;
+}
+
+@keyframes intro-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes intro-word {
+  from {
+    opacity: 0;
+    letter-spacing: 0.58em;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.05em;
+    filter: blur(0);
+  }
+}
+
+@keyframes intro-rule {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes intro-count {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  35% {
+    opacity: 1;
+    transform: none;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes intro-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Scroll reveals + tab panels
+   -------------------------------------------------------------------------- */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 800ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 800ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.panel-in {
+  animation: panel-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Respect reduced-motion preferences for card swipe / modal animations. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}

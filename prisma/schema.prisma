@@ -1,0 +1,169 @@
+// Nestly data model.
+//
+// PostGIS: `location` columns are `geography(Point,4326)`, declared as Prisma
+// Unsupported types. They are written/read with raw SQL (see
+// apps/api/src/modules/profile/repository.ts). The migration enables PostGIS
+// and adds GIST indexes.
+//
+// LEGAL: no protected characteristics (race, religion, sex, gender identity,
+// sexual orientation, familial status, disability, age) exist in this schema,
+// by design — they may not be collected or used for matching.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum VerificationStatus {
+  UNVERIFIED
+  EMAIL_VERIFIED
+  ID_VERIFIED
+}
+
+enum SwipeDirection {
+  LIKE
+  PASS
+}
+
+model User {
+  id                 String             @id @default(uuid()) @db.Uuid
+  email              String?            @unique
+  phone              String?            @unique
+  displayName        String
+  bio                String?
+  avatarUrl          String?
+  location           Unsupported("geography(Point,4326)")?
+  verificationStatus VerificationStatus @default(UNVERIFIED)
+  isAdmin            Boolean            @default(false)
+  isPaused           Boolean            @default(false)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  compatibility  CompatibilityProfile?
+  swipesGiven    Swipe[]                @relation("swiper")
+  swipesReceived Swipe[]                @relation("swiped")
+  reportsAgainst Report[]               @relation("reported")
+  reportsMade    Report[]               @relation("reporter")
+  blocksMade     Block[]                @relation("blocker")
+  blocksReceived Block[]                @relation("blocked")
+  matchesAsUser1 Match[]                @relation("MatchUser1")
+  matchesAsUser2 Match[]                @relation("MatchUser2")
+  messagesSent   Message[]
+  listings       Listing[]
+
+  @@index([isPaused, verificationStatus])
+}
+
+model CompatibilityProfile {
+  userId           String   @id @db.Uuid
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  budgetMin        Int
+  budgetMax        Int
+  moveInDate       DateTime
+  leaseMonths      Int
+  cleanliness      Int // 1-5
+  sleepSchedule    Int // 1-5 (1=early bird, 5=night owl)
+  guestFrequency   Int // 1-5
+  noiseTolerance   Int // 1-5
+  wfhDays          Int // 0-7
+  temperaturePref  Int // 1-5 (1=cool, 5=warm)
+  cookingFrequency Int // 1-5
+  sharedMeals      Int // 1-5 (8th lifestyle dimension)
+  smoker           Boolean  @default(false)
+  petsAllowed      Boolean  @default(false)
+  updatedAt        DateTime @updatedAt
+
+  @@index([budgetMin, budgetMax])
+}
+
+model Swipe {
+  swiperId       String         @db.Uuid
+  swiper         User           @relation("swiper", fields: [swiperId], references: [id], onDelete: Cascade)
+  swipedId       String         @db.Uuid
+  swiped         User           @relation("swiped", fields: [swipedId], references: [id], onDelete: Cascade)
+  direction      SwipeDirection
+  idempotencyKey String?        @unique
+  createdAt      DateTime       @default(now())
+
+  @@id([swiperId, swipedId])
+  @@index([swipedId, direction])
+}
+
+model Match {
+  id                 String    @id @default(uuid()) @db.Uuid
+  user1Id            String    @db.Uuid // must be < user2Id (canonical ordering)
+  user1              User      @relation("MatchUser1", fields: [user1Id], references: [id], onDelete: Cascade)
+  user2Id            String    @db.Uuid
+  user2              User      @relation("MatchUser2", fields: [user2Id], references: [id], onDelete: Cascade)
+  compatibilityScore Float
+  matchedAt          DateTime  @default(now())
+  // Read markers for unread counts (Phase 3 chat).
+  user1ReadAt        DateTime?
+  user2ReadAt        DateTime?
+  messages           Message[]
+
+  @@unique([user1Id, user2Id])
+  @@index([user2Id])
+}
+
+model Message {
+  id         String   @id @default(uuid()) @db.Uuid
+  matchId    String   @db.Uuid
+  match      Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  senderId   String   @db.Uuid
+  sender     User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  ciphertext String // v1: AES-256-GCM at rest; v2: Signal E2EE
+  sentAt     DateTime @default(now())
+
+  @@index([matchId, sentAt])
+}
+
+model Report {
+  id         String   @id @default(uuid()) @db.Uuid
+  reporterId String   @db.Uuid
+  reporter   User     @relation("reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reportedId String   @db.Uuid
+  reported   User     @relation("reported", fields: [reportedId], references: [id], onDelete: Cascade)
+  reason     String
+  details    String?
+  status     String   @default("pending") // pending | reviewed | actioned
+  createdAt  DateTime @default(now())
+
+  @@index([status, createdAt])
+  @@index([reportedId])
+  @@index([reporterId])
+}
+
+model Block {
+  blockerId String   @db.Uuid
+  blocker   User     @relation("blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedId String   @db.Uuid
+  blocked   User     @relation("blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+model Listing {
+  id            String                          @id @default(uuid()) @db.Uuid
+  ownerId       String                          @db.Uuid
+  owner         User                            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title         String
+  description   String
+  rent          Int
+  location      Unsupported("geography(Point,4326)")?
+  bedrooms      Int
+  availableFrom DateTime
+  images        String[]
+  status        String                          @default("active") // active | paused | removed
+  createdAt     DateTime                        @default(now())
+  updatedAt     DateTime                        @updatedAt
+
+  @@index([status, rent])
+}

@@ -1,0 +1,240 @@
+import type { FastifyPluginAsync } from "fastify";
+import type { WebSocket } from "ws";
+import { z } from "zod";
+import {
+  CHAT_HISTORY_LIMIT,
+  sendMessageSchema,
+  type ChatSocketEvent,
+} from "@nestly/shared";
+import { AppError } from "../../lib/errors";
+import type { RealtimeBus } from "../../lib/realtime";
+import type { ChatService } from "./service";
+
+const matchParamsSchema = z.object({ id: z.string().uuid() }).strict();
+const chatQuerySchema = z.object({ matchId: z.string().uuid() }).strict();
+const historyQuerySchema = z
+  .object({
+    limit: z.coerce.number().int().min(1).max(100).default(CHAT_HISTORY_LIMIT),
+  })
+  .strip();
+
+/** Crude per-socket throttle: 10 messages per 5 seconds. */
+const WS_BURST = 10;
+const WS_WINDOW_MS = 5_000;
+/** A single frame is a JSON envelope around one message; anything bigger is noise. */
+const MAX_FRAME_BYTES = 8 * 1024;
+
+export interface ChatRoutesOptions {
+  service: ChatService;
+  realtime: RealtimeBus;
+}
+
+export const chatRoutes: FastifyPluginAsync<ChatRoutesOptions> = async (
+  app,
+  options,
+) => {
+  const { service, realtime } = options;
+
+  app.get(
+    "/matches/:id/messages",
+    { preHandler: app.authenticate },
+    async (request, reply): Promise<void> => {
+      const params = matchParamsSchema.parse(request.params);
+      const query = historyQuerySchema.parse(request.query);
+      const history = await service.history(
+        request.currentUser!.id,
+        params.id,
+        query.limit,
+      );
+      reply.code(200).send(history);
+    },
+  );
+
+  app.post(
+    "/matches/:id/messages",
+    { preHandler: app.authenticate },
+    async (request, reply): Promise<void> => {
+      const params = matchParamsSchema.parse(request.params);
+      const body = sendMessageSchema.parse(request.body);
+      const message = await service.send(request.currentUser!.id, params.id, body.body);
+      reply.code(201).send(message);
+    },
+  );
+
+  app.post(
+    "/matches/:id/read",
+    { preHandler: app.authenticate },
+    async (request, reply): Promise<void> => {
+      const params = matchParamsSchema.parse(request.params);
+      const result = await service.markRead(request.currentUser!.id, params.id);
+      reply.code(200).send(result);
+    },
+  );
+
+  app.get(
+    "/notifications/summary",
+    { preHandler: app.authenticate },
+    async (request, reply): Promise<void> => {
+      const summary = await service.notifications(request.currentUser!.id);
+      reply.code(200).send(summary);
+    },
+  );
+
+  // ---- live chat ---------------------------------------------------------
+  app.get("/chat", { websocket: true }, async (socket: WebSocket, request) => {
+    function send(event: ChatSocketEvent): void {
+      if (socket.readyState === 1) socket.send(JSON.stringify(event));
+    }
+
+    // Frames can arrive while the session and membership checks below are still
+    // awaiting, so the listener is attached straight away and anything that
+    // lands early is queued until the pipeline is ready instead of dropped.
+    const EARLY_FRAME_LIMIT = 32;
+    const queued: string[] = [];
+    let closed = false;
+    let unsubscribe: (() => void) | null = null;
+    let handleFrame: ((raw: string) => void) | null = null;
+
+    socket.on("message", (raw) => {
+      const text = String(raw);
+      if (text.length > MAX_FRAME_BYTES) {
+        send({
+          type: "error",
+          code: "VALIDATION_ERROR",
+          message: "That message is too long.",
+        });
+        return;
+      }
+      if (handleFrame) {
+        handleFrame(text);
+      } else if (!closed && queued.length < EARLY_FRAME_LIMIT) {
+        queued.push(text);
+      }
+    });
+
+    socket.on("close", () => {
+      closed = true;
+      queued.length = 0;
+      if (unsubscribe) void unsubscribe();
+    });
+
+    socket.on("error", () => {
+      closed = true;
+      if (unsubscribe) void unsubscribe();
+    });
+
+    const parsedQuery = chatQuerySchema.safeParse(request.query);
+    if (!parsedQuery.success) {
+      socket.close(1008, "matchId is required");
+      return;
+    }
+    const { matchId } = parsedQuery.data;
+
+    // The session cookie travels with the WebSocket handshake.
+    const user = await app.getSessionUser(request);
+    if (!user) {
+      socket.close(1008, "unauthenticated");
+      return;
+    }
+
+    try {
+      await service.assertParticipant(matchId, user.id);
+    } catch {
+      // Non-participants get 403 on HTTP and a policy-violation close here.
+      socket.close(1008, "forbidden");
+      return;
+    }
+
+    try {
+      unsubscribe = await realtime.subscribe(matchId, (event) => {
+        send(event);
+      });
+    } catch {
+      send({
+        type: "error",
+        code: "REALTIME_UNAVAILABLE",
+        message: "Live chat is unavailable right now.",
+      });
+      socket.close(1011, "realtime unavailable");
+      return;
+    }
+
+    // The socket went away while we were subscribing: drop the subscription.
+    if (closed) {
+      void unsubscribe();
+      return;
+    }
+
+    // `onFrame` is hoisted, so it reads this snapshot instead of the narrowed
+    // `user` binding.
+    const userId = user.id;
+    let windowStart = Date.now();
+    let windowCount = 0;
+
+    function onFrame(raw: string): void {
+      void (async () => {
+        const now = Date.now();
+        if (now - windowStart > WS_WINDOW_MS) {
+          windowStart = now;
+          windowCount = 0;
+        }
+        windowCount += 1;
+        if (windowCount > WS_BURST) {
+          send({
+            type: "error",
+            code: "RATE_LIMITED",
+            message: "Slow down a moment.",
+          });
+          return;
+        }
+
+        let payload: unknown;
+        try {
+          payload = JSON.parse(raw);
+        } catch {
+          return;
+        }
+        if (
+          typeof payload !== "object" ||
+          payload === null ||
+          (payload as { type?: string }).type !== "message"
+        ) {
+          return;
+        }
+
+        // The frame carries `type`; only the body is part of the message schema.
+        const parsed = sendMessageSchema.safeParse({
+          body: (payload as { body?: unknown }).body,
+        });
+        if (!parsed.success) {
+          send({
+            type: "error",
+            code: "VALIDATION_ERROR",
+            message: parsed.error.issues[0]?.message ?? "Invalid message",
+          });
+          return;
+        }
+
+        try {
+          const message = await service.send(userId, matchId, parsed.data.body);
+          // Echo the stored message straight back: the sender renders it even
+          // when the Redis broadcast failed, and the client de-duplicates by id
+          // when the broadcast does arrive.
+          send({ type: "message", message });
+        } catch (error) {
+          send({
+            type: "error",
+            code: error instanceof AppError ? error.code : "INTERNAL_ERROR",
+            message:
+              error instanceof Error ? error.message : "Could not send that message",
+          });
+        }
+      })();
+    }
+
+    // Arm the real handler, then replay anything that arrived before it.
+    handleFrame = onFrame;
+    for (const frame of queued.splice(0)) onFrame(frame);
+  });
+
+};

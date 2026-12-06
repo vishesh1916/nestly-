@@ -1,0 +1,38 @@
+# Local development dependencies. `docker compose up -d`
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: nestly-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nestly
+      POSTGRES_PASSWORD: nestly
+      POSTGRES_DB: nestly
+    ports:
+      - "5432:5432"
+    volumes:
+      - nestly-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nestly -d nestly"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: nestly-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - nestly-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  nestly-db-data:
+  nestly-redis-data:

@@ -1,0 +1,42 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# dependencies
+node_modules/
+.pnpm-store/
+
+# builds
+dist/
+.next/
+out/
+*.tsbuildinfo
+
+# prisma
+prisma/*.db
+
+# local dev uploads (avatars written by the dev-only storage fallback)
+apps/api/var/
+
+# logs / os
+*.log
+.DS_Store
+Thumbs.db
+
+# test output
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.playwright/
+
+# editor / tooling
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.freebuff/
+.cloud-attachments/
+
+# local scratch
+screenshot-nestly.png

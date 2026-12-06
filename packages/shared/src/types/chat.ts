@@ -1,0 +1,35 @@
+/** One decrypted chat message as returned to a participant. */
+export interface ChatMessage {
+  id: string;
+  matchId: string;
+  senderId: string;
+  body: string;
+  sentAt: string;
+}
+
+export interface ChatHistoryResponse {
+  matchId: string;
+  messages: ChatMessage[];
+  counterpart: {
+    userId: string;
+    displayName: string;
+    avatarUrl: string | null;
+  };
+}
+
+/** Server → client socket frames. */
+export type ChatSocketEvent =
+  | { type: "message"; message: ChatMessage }
+  | { type: "read"; userId: string; at: string }
+  | { type: "error"; code: string; message: string };
+
+export interface NotificationSummary {
+  unreadMessages: number;
+  unreadMatches: number;
+  matches: Array<{
+    matchId: string;
+    displayName: string;
+    avatarUrl: string | null;
+    unreadCount: number;
+  }>;
+}
