@@ -8,6 +8,7 @@ import {
 } from "@nestly/shared";
 import { AppError } from "../../lib/errors";
 import type { RealtimeBus } from "../../lib/realtime";
+import { signChatToken, verifyChatToken } from "../../lib/session";
 import type { ChatService } from "./service";
 
 const matchParamsSchema = z.object({ id: z.string().uuid() }).strict();
@@ -27,13 +28,15 @@ const MAX_FRAME_BYTES = 8 * 1024;
 export interface ChatRoutesOptions {
   service: ChatService;
   realtime: RealtimeBus;
+  /** Signs the short-lived token the browser uses for the socket handshake. */
+  chatTokenSecret: string;
 }
 
 export const chatRoutes: FastifyPluginAsync<ChatRoutesOptions> = async (
   app,
   options,
 ) => {
-  const { service, realtime } = options;
+  const { service, realtime, chatTokenSecret } = options;
 
   app.get(
     "/matches/:id/messages",
@@ -77,6 +80,29 @@ export const chatRoutes: FastifyPluginAsync<ChatRoutesOptions> = async (
     async (request, reply): Promise<void> => {
       const summary = await service.notifications(request.currentUser!.id);
       reply.code(200).send(summary);
+    },
+  );
+
+  /**
+   * The web app runs on a different origin from the API, so the session cookie
+   * (host-only on the web origin) is not sent with the cross-site WebSocket
+   * handshake. The browser exchanges that cookie for a short-lived,
+   * match-scoped token over the same-origin `/api` rewrite and passes it to the
+   * socket instead.
+   */
+  app.get(
+    "/chat/token",
+    { preHandler: app.authenticate },
+    async (request, reply): Promise<void> => {
+      const query = chatQuerySchema.parse(request.query);
+      await service.assertParticipant(query.matchId, request.currentUser!.id);
+      const token = await signChatToken(
+        request.currentUser!.id,
+        query.matchId,
+        chatTokenSecret,
+      );
+      reply.header("cache-control", "no-store");
+      reply.code(200).send({ token });
     },
   );
 
@@ -130,15 +156,29 @@ export const chatRoutes: FastifyPluginAsync<ChatRoutesOptions> = async (
     }
     const { matchId } = parsedQuery.data;
 
-    // The session cookie travels with the WebSocket handshake.
-    const user = await app.getSessionUser(request);
-    if (!user) {
+    // Prefer the short-lived token: it works cross-origin, where the session
+    // cookie is not sent. The cookie stays as a same-origin fallback.
+    let userId: string | null = null;
+    const tokenParam = (request.query as { token?: unknown } | undefined)?.token;
+    if (typeof tokenParam === "string" && tokenParam.length > 0) {
+      const claims = await verifyChatToken(tokenParam, chatTokenSecret);
+      if (!claims || claims.matchId !== matchId) {
+        socket.close(1008, "unauthenticated");
+        return;
+      }
+      userId = claims.userId;
+    } else {
+      const user = await app.getSessionUser(request);
+      if (user) userId = user.id;
+    }
+
+    if (!userId) {
       socket.close(1008, "unauthenticated");
       return;
     }
 
     try {
-      await service.assertParticipant(matchId, user.id);
+      await service.assertParticipant(matchId, userId);
     } catch {
       // Non-participants get 403 on HTTP and a policy-violation close here.
       socket.close(1008, "forbidden");
@@ -166,8 +206,8 @@ export const chatRoutes: FastifyPluginAsync<ChatRoutesOptions> = async (
     }
 
     // `onFrame` is hoisted, so it reads this snapshot instead of the narrowed
-    // `user` binding.
-    const userId = user.id;
+    // `userId` binding.
+    const frameUserId = userId;
     let windowStart = Date.now();
     let windowCount = 0;
 
@@ -216,7 +256,7 @@ export const chatRoutes: FastifyPluginAsync<ChatRoutesOptions> = async (
         }
 
         try {
-          const message = await service.send(userId, matchId, parsed.data.body);
+          const message = await service.send(frameUserId, matchId, parsed.data.body);
           // Echo the stored message straight back: the sender renders it even
           // when the Redis broadcast failed, and the client de-duplicates by id
           // when the broadcast does arrive.

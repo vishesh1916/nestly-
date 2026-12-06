@@ -281,6 +281,7 @@ export async function buildApp(): Promise<FastifyInstance> {
     prefix: "/api",
     service: chatService,
     realtime,
+    chatTokenSecret: env.DEV_SESSION_SECRET,
   });
 
   return app;

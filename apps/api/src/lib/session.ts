@@ -39,6 +39,52 @@ export async function verifyDevSession(
   }
 }
 
+export interface ChatTokenClaims {
+  userId: string;
+  matchId: string;
+}
+
+/**
+ * Short-lived token for the WebSocket handshake. The session cookie lives on
+ * the web origin and is not sent with a cross-site socket, so the browser
+ * exchanges it for this token over the same-origin `/api` rewrite.
+ */
+export async function signChatToken(
+  userId: string,
+  matchId: string,
+  secret: string,
+  ttlSeconds = 120,
+): Promise<string> {
+  return new SignJWT({ matchId, scope: "chat" })
+    .setProtectedHeader({ alg: "HS256" })
+    .setSubject(userId)
+    .setIssuer(ISSUER)
+    .setIssuedAt()
+    .setExpirationTime(Math.floor(Date.now() / 1000) + ttlSeconds)
+    .sign(new TextEncoder().encode(secret));
+}
+
+export async function verifyChatToken(
+  token: string,
+  secret: string,
+): Promise<ChatTokenClaims | null> {
+  try {
+    const { payload } = await jwtVerify(token, new TextEncoder().encode(secret), {
+      issuer: ISSUER,
+    });
+    if (
+      payload.scope !== "chat" ||
+      typeof payload.sub !== "string" ||
+      typeof payload.matchId !== "string"
+    ) {
+      return null;
+    }
+    return { userId: payload.sub, matchId: payload.matchId };
+  } catch {
+    return null;
+  }
+}
+
 export function encodeSessionCookieValue(cookie: SessionCookie): string {
   return `v1.${cookie.kind}.${cookie.token}`;
 }

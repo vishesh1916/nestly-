@@ -1,0 +1,22 @@
+# Render's free plan stops the API after 15 minutes without traffic, and the
+# next visitor then waits for a full cold start. A light ping every few minutes
+# keeps it warm (well inside Render's 750 free instance hours a month) so the
+# deployed app responds immediately.
+name: Keep the API warm
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping the health endpoint
+        run: curl -fsS --max-time 20 https://nestly-api-ku1r.onrender.com/healthz

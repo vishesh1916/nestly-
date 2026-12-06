@@ -8,7 +8,7 @@ import {
   type ChatMessage,
 } from "@nestly/shared";
 import { cn } from "@/lib/cn";
-import { ApiError, apiFetch } from "@/lib/api";
+import { ApiError } from "@/lib/api";
 import {
   fetchChatHistory,
   markChatRead,
@@ -59,6 +59,8 @@ export function ChatThread({ matchId }: { matchId: string }): JSX.Element {
         if (!active) return;
         setMessages(history.messages);
         setCounterpart(history.counterpart);
+        meIdRef.current = history.currentUserId;
+        setMeId(history.currentUserId);
         setLoading(false);
         void markChatRead(matchId).catch(() => undefined);
       })
@@ -73,15 +75,6 @@ export function ChatThread({ matchId }: { matchId: string }): JSX.Element {
         );
         setLoading(false);
       });
-
-    // Who am I? Used to align my bubbles to the right.
-    void apiFetch<{ user: { id: string } }>("/auth/me")
-      .then((payload) => {
-        if (!active) return;
-        meIdRef.current = payload.user.id;
-        setMeId(payload.user.id);
-      })
-      .catch(() => undefined);
 
     const connection = openChatSocket(matchId, {
       onStatus: (next) => {

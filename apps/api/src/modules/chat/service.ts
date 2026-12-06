@@ -75,6 +75,7 @@ export function createChatService(deps: ChatServiceDeps): ChatService {
 
       return {
         matchId,
+        currentUserId: userId,
         messages,
         counterpart: {
           userId: counterpart.id,

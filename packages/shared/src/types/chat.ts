@@ -9,6 +9,8 @@ export interface ChatMessage {
 
 export interface ChatHistoryResponse {
   matchId: string;
+  /** The caller's id, so the thread can align its own bubbles without a second request. */
+  currentUserId: string;
   messages: ChatMessage[];
   counterpart: {
     userId: string;

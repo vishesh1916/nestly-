@@ -7,8 +7,9 @@ import { apiFetch } from "./api";
 
 /**
  * Next.js rewrites do not proxy WebSocket upgrades, so the socket connects to
- * the API origin directly. Cookies ignore ports, so the SameSite=Lax session
- * cookie is still sent with the handshake.
+ * the API origin directly. Cookies ignore ports but not sites: the session
+ * cookie belongs to the web origin, so the handshake carries a short-lived,
+ * match-scoped token fetched over the same-origin `/api` rewrite instead.
  */
 const API_ORIGIN = process.env.NEXT_PUBLIC_API_ORIGIN ?? "http://127.0.0.1:4000";
 
@@ -26,6 +27,12 @@ export function postChatMessage(matchId: string, body: string): Promise<ChatMess
 
 export function markChatRead(matchId: string): Promise<{ readAt: string }> {
   return apiFetch<{ readAt: string }>(`/matches/${matchId}/read`, { method: "POST" });
+}
+
+function fetchChatToken(matchId: string): Promise<string> {
+  return apiFetch<{ token: string }>(
+    `/chat/token?matchId=${encodeURIComponent(matchId)}`,
+  ).then((payload) => payload.token);
 }
 
 export type ChatSocketStatus = "connecting" | "open" | "closed";
@@ -50,18 +57,43 @@ export function openChatSocket(
   let socket: WebSocket | null = null;
   let retries = 0;
   let closedByClient = false;
+  let connecting = false;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
-  const connect = (): void => {
-    if (closedByClient) return;
+  const scheduleRetry = (): void => {
+    if (closedByClient || retries >= MAX_RETRIES) return;
+    retries += 1;
+    retryTimer = setTimeout(() => void connect(), Math.min(5_000, 400 * 2 ** retries));
+  };
+
+  const connect = async (): Promise<void> => {
+    if (closedByClient || connecting) return;
+    connecting = true;
     handlers.onStatus("connecting");
+
+    let token: string;
+    try {
+      token = await fetchChatToken(matchId);
+    } catch {
+      connecting = false;
+      handlers.onStatus("closed");
+      scheduleRetry();
+      return;
+    }
+
+    if (closedByClient) {
+      connecting = false;
+      return;
+    }
 
     const url = new URL("/api/chat", API_ORIGIN);
     url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
     url.searchParams.set("matchId", matchId);
+    url.searchParams.set("token", token);
 
     const ws = new WebSocket(url.toString());
     socket = ws;
+    connecting = false;
 
     ws.onopen = () => {
       retries = 0;
@@ -82,13 +114,11 @@ export function openChatSocket(
 
     ws.onclose = () => {
       handlers.onStatus("closed");
-      if (closedByClient || retries >= MAX_RETRIES) return;
-      retries += 1;
-      retryTimer = setTimeout(connect, Math.min(5_000, 400 * 2 ** retries));
+      scheduleRetry();
     };
   };
 
-  connect();
+  void connect();
 
   return {
     send(body) {
