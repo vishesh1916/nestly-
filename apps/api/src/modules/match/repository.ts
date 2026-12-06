@@ -58,6 +58,7 @@ export function createMatchRepository(client?: PrismaClient): MatchRepository {
       const rows = await prisma.match.findMany({
         where: { OR: [{ user1Id: userId }, { user2Id: userId }] },
         include: matchInclude,
+        relationLoadStrategy: "join",
         orderBy: { matchedAt: "desc" },
         take: 100,
       });
@@ -72,6 +73,7 @@ export function createMatchRepository(client?: PrismaClient): MatchRepository {
           OR: [{ user1Id: userId }, { user2Id: userId }],
         },
         include: matchInclude,
+        relationLoadStrategy: "join",
       });
       return row;
     },
