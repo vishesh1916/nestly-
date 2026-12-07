@@ -2,7 +2,12 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { LAUNCH_CITIES, LAUNCH_NEIGHBOURHOODS, type GeoPoint } from "@nestly/shared";
+import {
+  LAUNCH_CITIES,
+  LAUNCH_NEIGHBOURHOODS,
+  neighbourhoodAtLocation,
+  type GeoPoint,
+} from "@nestly/shared";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 
@@ -125,12 +130,10 @@ export function NeighbourhoodField({
 
       {value ? (
         <p className="text-xs text-ink/55">
-          {selectedId
-            ? (() => {
-                const area = LAUNCH_NEIGHBOURHOODS.find((item) => item.id === selectedId);
-                return area ? `${area.city}, ${area.name}` : "Custom pin";
-              })()
-            : "Custom pin"}{" "}
+          {(() => {
+            const area = neighbourhoodAtLocation(value);
+            return area ? `${area.name}, ${area.city}` : "Custom pin";
+          })()}{" "}
           · {value.lat.toFixed(4)}, {value.lng.toFixed(4)}
         </p>
       ) : (

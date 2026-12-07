@@ -3,10 +3,9 @@
 import { useRef, useState } from "react";
 import {
   DISCLAIMER,
-  LAUNCH_NEIGHBOURHOODS,
   LIFESTYLE_DIMENSIONS,
+  describeLocation,
   type CompatibilityProfileDto,
-  type GeoPoint,
   type SessionUser,
   type VerificationStatus,
 } from "@nestly/shared";
@@ -34,26 +33,6 @@ function dimensionValue(profile: CompatibilityProfileDto, key: string): number {
   return typeof value === "number" ? value : 0;
 }
 
-/** Nearest launch area to a pin, so a raw lat/lng reads as a place name. */
-function nearbyArea(location: GeoPoint | null): string | null {
-  if (!location) return null;
-  const kmPerDegree = 111;
-  let best: { label: string; km: number } | null = null;
-  for (const area of LAUNCH_NEIGHBOURHOODS) {
-    const latKm = (area.lat - location.lat) * kmPerDegree;
-    const lngKm =
-      (area.lng - location.lng) *
-      kmPerDegree *
-      Math.cos((location.lat * Math.PI) / 180);
-    const km = Math.hypot(latKm, lngKm);
-    if (!best || km < best.km) best = { label: `${area.name}, ${area.city}`, km };
-  }
-  if (!best) return null;
-  return best.km <= 2
-    ? `${best.label}, about ${best.km.toFixed(1)} km from your pin`
-    : `${best.label} is the closest listed area, ${Math.round(best.km)} km away`;
-}
-
 export function ProfileTabs({
   user,
   compatibility,
@@ -79,7 +58,7 @@ export function ProfileTabs({
     tabRefs.current[next]?.focus();
   }
 
-  const area = nearbyArea(compatibility?.location ?? user.location);
+  const area = describeLocation(compatibility?.location ?? user.location);
 
   return (
     <div>

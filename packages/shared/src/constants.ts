@@ -79,6 +79,11 @@ export const LAUNCH_NEIGHBOURHOODS = [
   { id: "bopal", city: "Ahmedabad", name: "Bopal", lat: 23.03, lng: 72.47 },
   { id: "malviya-nagar", city: "Jaipur", name: "Malviya Nagar", lat: 26.8537, lng: 75.812 },
   { id: "vaishali-nagar", city: "Jaipur", name: "Vaishali Nagar", lat: 26.91, lng: 75.74 },
+  { id: "gomti-nagar", city: "Lucknow", name: "Gomti Nagar", lat: 26.8526, lng: 81.006 },
+  { id: "hazratganj", city: "Lucknow", name: "Hazratganj", lat: 26.85, lng: 80.9462 },
+  { id: "alambagh", city: "Lucknow", name: "Alambagh", lat: 26.797, lng: 80.921 },
+  { id: "aliganj", city: "Lucknow", name: "Aliganj", lat: 26.8836, lng: 80.9296 },
+  { id: "indira-nagar", city: "Lucknow", name: "Indira Nagar", lat: 26.8856, lng: 81.017 },
 ] as const satisfies readonly LaunchNeighbourhood[];
 
 /** Cities that have at least one launch neighbourhood, in listing order. */

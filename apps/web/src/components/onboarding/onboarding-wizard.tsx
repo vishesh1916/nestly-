@@ -8,6 +8,7 @@ import {
   PROFILE_QUESTION_COUNT,
   answersToLifestyle,
   missingQuestionIds,
+  neighbourhoodAtLocation,
   preselectAnswers,
   questionsByDimension,
   type GeoPoint,
@@ -103,6 +104,9 @@ export function OnboardingWizard(): JSX.Element {
           displayName: profile.user.displayName,
           bio: profile.user.bio ?? "",
           location: profile.user.location ?? previous.location,
+          // The area is stored as a pin, so match it back to its chip and keep
+          // the picker on the area the user actually chose.
+          neighbourhoodId: neighbourhoodAtLocation(profile.user.location)?.id ?? null,
           ...(compatibility
             ? {
                 budgetMin: String(compatibility.budgetMin),
