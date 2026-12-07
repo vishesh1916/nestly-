@@ -6,6 +6,7 @@ import {
   DISCLAIMER,
   DISCOVERY_RADIUS_METERS,
   describeLifestyle,
+  describeProximity,
   matchPercentage,
   toLifestyleVector,
   type DeckCandidate,
@@ -81,6 +82,7 @@ export function createDiscoveryService(deps: DiscoveryServiceDeps): DiscoverySer
 
       const rows = await repo.findCandidates(userId, limit * DECK_CANDIDATE_OVERSCAN);
       const mine = toLifestyleVector(myProfile);
+      const myLocation = myProfile.location;
 
       const ranked = rows.map((row) => {
         const lifestyle = toLifestyleVector(row);
@@ -93,13 +95,21 @@ export function createDiscoveryService(deps: DiscoveryServiceDeps): DiscoverySer
             budgetOverlap(myProfile.budgetMin, myProfile.budgetMax, row.budgetMin, row.budgetMax) +
           RANK_WEIGHTS.proximity * proximity(Number(row.distanceKm));
 
+        // The browser gets a band and an area name, never a pin or an exact
+        // distance: both would let a stranger triangulate a home.
+        const labels = describeProximity(myLocation, {
+          lat: Number(row.lat),
+          lng: Number(row.lng),
+        });
+
         const candidate: DeckCandidate = {
           userId: row.id,
           displayName: row.displayName,
           avatarUrl: row.avatarUrl ?? "",
           bio: previewBio(row.bio),
           matchPercentage: percentage,
-          distanceKm,
+          areaLabel: labels.areaLabel,
+          distanceBand: labels.distanceBand,
           budgetRange: { min: row.budgetMin, max: row.budgetMax },
           moveInDate: row.moveInDate.toISOString(),
           leaseMonths: row.leaseMonths,

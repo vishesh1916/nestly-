@@ -1,4 +1,4 @@
-import type { LifestyleKey } from "@nestly/shared";
+import type { GeoPoint, LifestyleKey } from "@nestly/shared";
 
 export interface CandidateRow {
   id: string;
@@ -21,12 +21,15 @@ export interface CandidateRow {
   smoker: boolean;
   petsAllowed: boolean;
   distanceKm: number;
+  lat: number;
+  lng: number;
 }
 
 export type MyProfileRow = Record<LifestyleKey, number> & {
   userId: string;
   budgetMin: number;
   budgetMax: number;
+  location: GeoPoint | null;
 };
 
 export interface DiscoveryRepository {

@@ -32,6 +32,15 @@ function createFakeRepo(): FakeRepo {
         ? { id: MATCH_ID, user1Id: ME, user2Id: THEM }
         : null;
     },
+    async findLocations(userIds) {
+      return new Map(
+        userIds.map((id) =>
+          id === ME
+            ? [id, { lat: 26.797, lng: 80.921 }]
+            : [id, { lat: 26.8526, lng: 81.006 }],
+        ),
+      );
+    },
     async findParticipants(matchId) {
       if (matchId !== MATCH_ID) return null;
       return {
@@ -113,6 +122,8 @@ describe("chat service", () => {
     const history = await service.history(THEM, MATCH_ID);
     expect(history.messages.map((message) => message.body)).toEqual(["first", "second"]);
     expect(history.counterpart.userId).toBe(ME);
+    expect(history.counterpart.areaLabel).toBe("Alambagh, Lucknow");
+    expect(history.counterpart.distanceBand).toBe("10–25 km away");
   });
 
   it("refuses non-participants with 403", async () => {

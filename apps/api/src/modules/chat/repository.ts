@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
 import { getPrisma } from "../../lib/prisma";
+import { readUserLocations } from "../../lib/user-locations";
 import type {
   ChatParticipant,
   ChatRepository,
@@ -42,6 +43,11 @@ export function createChatRepository(client?: PrismaClient): ChatRepository {
         user1: match.user1 as ChatParticipant,
         user2: match.user2 as ChatParticipant,
       };
+    },
+
+    async findLocations(userIds) {
+      const prisma = await db();
+      return readUserLocations(prisma, userIds);
     },
 
     async createMessage({ matchId, senderId, ciphertext }: CreateMessageInput) {

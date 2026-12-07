@@ -7,6 +7,7 @@ import {
   MOVE_IN_WINDOW_DAYS,
 } from "@nestly/shared";
 import { getPrisma } from "../../lib/prisma";
+import { readUserLocations } from "../../lib/user-locations";
 import type { CandidateRow, DiscoveryRepository, MyProfileRow } from "./types";
 
 /**
@@ -43,7 +44,10 @@ export function createDiscoveryRepository(client?: PrismaClient): DiscoveryRepos
           sharedMeals: true,
         },
       });
-      return (profile as MyProfileRow | null) ?? null;
+      if (!profile) return null;
+      // Only used to band distances, so read the pin after the Prisma select.
+      const pins = await readUserLocations(prisma, [userId]);
+      return { ...profile, location: pins.get(userId) ?? null } as MyProfileRow;
     },
 
     async findCandidates(userId, scanLimit) {
@@ -78,6 +82,8 @@ export function createDiscoveryRepository(client?: PrismaClient): DiscoveryRepos
           cp."sharedMeals" AS "sharedMeals",
           cp.smoker,
           cp."petsAllowed" AS "petsAllowed",
+          ST_Y(u.location::geometry)::double precision AS "lat",
+          ST_X(u.location::geometry)::double precision AS "lng",
           (ST_Distance(u.location, me.location) / 1000.0) AS "distanceKm"
         FROM "User" u
         JOIN "CompatibilityProfile" cp ON cp."userId" = u.id

@@ -16,6 +16,10 @@ export interface ChatHistoryResponse {
     userId: string;
     displayName: string;
     avatarUrl: string | null;
+    /** Their launch area, or null for a custom pin. */
+    areaLabel: string | null;
+    /** "Same area", "2–5 km away", … or null when either pin is missing. */
+    distanceBand: string | null;
   };
 }
 

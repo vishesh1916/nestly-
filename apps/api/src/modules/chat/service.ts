@@ -1,6 +1,7 @@
 import {
   CHAT_HISTORY_LIMIT,
   MAX_MESSAGE_LENGTH,
+  describeProximity,
   type ChatHistoryResponse,
   type ChatMessage,
   type NotificationSummary,
@@ -68,6 +69,9 @@ export function createChatService(deps: ChatServiceDeps): ChatService {
         participants?.user1.id === userId ? participants.user2 : participants?.user1;
       if (!counterpart) throw errors.notFound("Match not found");
 
+      // Label the header on the server: the thread never receives a pin.
+      const pins = await repo.findLocations([userId, counterpart.id]);
+
       const messages = rows.flatMap((row) => {
         const body = decryptMessage(row.ciphertext, key);
         return body === null ? [] : [toMessage(row, body)];
@@ -81,6 +85,10 @@ export function createChatService(deps: ChatServiceDeps): ChatService {
           userId: counterpart.id,
           displayName: counterpart.displayName,
           avatarUrl: counterpart.avatarUrl,
+          ...describeProximity(
+            pins.get(userId) ?? null,
+            pins.get(counterpart.id) ?? null,
+          ),
         },
       };
     },

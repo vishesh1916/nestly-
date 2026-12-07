@@ -53,6 +53,15 @@ describe("match service", () => {
       async unreadCounts() {
         return unread;
       },
+      async findLocations(userIds) {
+        return new Map(
+          userIds.map((id) =>
+            id === ME
+              ? [id, { lat: 26.797, lng: 80.921 }]
+              : [id, { lat: 26.8526, lng: 81.006 }],
+          ),
+        );
+      },
     };
   });
 
@@ -62,6 +71,8 @@ describe("match service", () => {
     expect(result.matches).toHaveLength(1);
     expect(result.matches[0]?.counterpart.userId).toBe(THEM);
     expect(result.matches[0]?.counterpart.budgetMax).toBe(32000);
+    expect(result.matches[0]?.counterpart.areaLabel).toBe("Gomti Nagar, Lucknow");
+    expect(result.matches[0]?.counterpart.distanceBand).toBe("10–25 km away");
     expect(result.matches[0]?.lastMessageAt).toBeNull();
     expect(result.matches[0]?.unreadCount).toBe(2);
   });

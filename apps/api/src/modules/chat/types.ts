@@ -1,3 +1,5 @@
+import type { GeoPoint } from "@nestly/shared";
+
 export interface MatchParticipants {
   id: string;
   user1Id: string;
@@ -33,6 +35,8 @@ export interface CreateMessageInput {
 
 export interface ChatRepository {
   findMatch(matchId: string): Promise<MatchParticipants | null>;
+  /** Pins for the two participants, used only for a server-computed label. */
+  findLocations(userIds: string[]): Promise<Map<string, GeoPoint>>;
   findParticipants(
     matchId: string,
   ): Promise<{ user1: ChatParticipant; user2: ChatParticipant } | null>;

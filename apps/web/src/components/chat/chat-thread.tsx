@@ -167,8 +167,15 @@ export function ChatThread({ matchId }: { matchId: string }): JSX.Element {
             <p className="truncate font-display text-2xl leading-none">
               {counterpart?.displayName ?? "Conversation"}
             </p>
-            <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-ink/40">
-              {STATUS_LABEL[status]}
+            <p className="mt-0.5 truncate text-[10px] font-bold uppercase tracking-[0.12em] text-ink/40">
+              {[
+                [counterpart?.areaLabel, counterpart?.distanceBand]
+                  .filter(Boolean)
+                  .join(" · "),
+                STATUS_LABEL[status],
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
           </div>
         </div>

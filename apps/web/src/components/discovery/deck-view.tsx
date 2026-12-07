@@ -344,8 +344,12 @@ export function DeckView(): JSX.Element {
                 {current.verificationStatus === "ID_VERIFIED"
                   ? "ID verified"
                   : "Email verified"}
-                {" · "}
-                {current.distanceKm} km away
+                {[current.areaLabel, current.distanceBand].filter(Boolean).length > 0 ? (
+                  <>
+                    {" · "}
+                    {[current.areaLabel, current.distanceBand].filter(Boolean).join(" · ")}
+                  </>
+                ) : null}
               </p>
               <h2 className="mt-1 break-words font-display text-[2.7rem] uppercase leading-[0.9] text-ink">
                 {firstNameOf(current)}

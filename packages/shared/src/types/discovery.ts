@@ -10,7 +10,10 @@ export interface DeckCandidate {
   /** Already truncated to DECK_BIO_PREVIEW_LENGTH. */
   bio: string;
   matchPercentage: number;
-  distanceKm: number;
+  /** Their launch area, e.g. "Gomti Nagar, Lucknow". Null for a custom pin. */
+  areaLabel: string | null;
+  /** "Same area", "2–5 km away", … Never an exact distance. */
+  distanceBand: string | null;
   budgetRange: { min: number; max: number };
   moveInDate: string;
   leaseMonths: number;
@@ -46,6 +49,10 @@ export interface MatchCounterpart {
   bio: string | null;
   budgetMin: number | null;
   budgetMax: number | null;
+  /** Their launch area, or null for a custom pin. */
+  areaLabel: string | null;
+  /** "Same area", "2–5 km away", … or null when either pin is missing. */
+  distanceBand: string | null;
 }
 
 export interface MatchSummary {

@@ -117,6 +117,13 @@ export function MatchList(): JSX.Element {
                   ? `₹${match.counterpart.budgetMin.toLocaleString("en-IN")} – ₹${match.counterpart.budgetMax.toLocaleString("en-IN")} / month`
                   : "Budget not shared"}
               </p>
+              {match.counterpart.areaLabel || match.counterpart.distanceBand ? (
+                <p className="mt-0.5 truncate text-[11px] font-medium text-ink/45">
+                  {[match.counterpart.areaLabel, match.counterpart.distanceBand]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              ) : null}
               <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-ink/35">
                 {match.lastMessageAt
                   ? `Last message ${formatDate(match.lastMessageAt)}`

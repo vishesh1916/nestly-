@@ -1,6 +1,7 @@
 import {
   CHAT_PREVIEW_LENGTH,
   DISCLAIMER,
+  describeProximity,
   type MatchDetailResponse,
   type MatchSummary,
 } from "@nestly/shared";
@@ -40,6 +41,9 @@ export function toSummary(
       bio: counterpart.bio,
       budgetMin: counterpart.compatibility?.budgetMin ?? null,
       budgetMax: counterpart.compatibility?.budgetMax ?? null,
+      // Filled in by the caller, which has both pins.
+      areaLabel: null,
+      distanceBand: null,
     },
     lastMessageAt: last?.sentAt.toISOString() ?? null,
     lastMessagePreview: decrypted
@@ -54,16 +58,37 @@ export function toSummary(
 export function createMatchService(deps: MatchServiceDeps): MatchService {
   const { repo, key } = deps;
 
+  /** Adds the server-computed area band to every counterpart in one pass. */
+  function withProximity(
+    matches: MatchSummary[],
+    pins: Map<string, { lat: number; lng: number }>,
+    viewerId: string,
+  ): MatchSummary[] {
+    const mine = pins.get(viewerId) ?? null;
+    return matches.map((match) => ({
+      ...match,
+      counterpart: {
+        ...match.counterpart,
+        ...describeProximity(mine, pins.get(match.counterpart.userId) ?? null),
+      },
+    }));
+  }
+
   return {
     async list(userId) {
       const [rows, unread] = await Promise.all([
         repo.listForUser(userId),
         repo.unreadCounts(userId),
       ]);
+      const summaries = rows.map((row) =>
+        toSummary(row, userId, key, unread.get(row.id) ?? 0),
+      );
+      const pins = await repo.findLocations([
+        userId,
+        ...summaries.map((summary) => summary.counterpart.userId),
+      ]);
       return {
-        matches: rows.map((row) =>
-          toSummary(row, userId, key, unread.get(row.id) ?? 0),
-        ),
+        matches: withProximity(summaries, pins, userId),
         disclaimer: DISCLAIMER,
       };
     },
@@ -74,7 +99,12 @@ export function createMatchService(deps: MatchServiceDeps): MatchService {
         // Non-participants get 404/403 — never another user's conversation.
         throw errors.notFound("Match not found");
       }
-      return { match: toSummary(row, userId, key), disclaimer: DISCLAIMER };
+      const summary = toSummary(row, userId, key);
+      const pins = await repo.findLocations([userId, summary.counterpart.userId]);
+      return {
+        match: withProximity([summary], pins, userId)[0]!,
+        disclaimer: DISCLAIMER,
+      };
     },
   };
 }

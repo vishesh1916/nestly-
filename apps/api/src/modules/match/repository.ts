@@ -1,5 +1,7 @@
 import type { PrismaClient } from "@prisma/client";
+import type { GeoPoint } from "@nestly/shared";
 import { getPrisma } from "../../lib/prisma";
+import { readUserLocations } from "../../lib/user-locations";
 
 const counterpartSelect = {
   id: true,
@@ -47,6 +49,8 @@ export interface MatchRepository {
   findForUser(matchId: string, userId: string): Promise<MatchWithUsersRow | null>;
   /** Unread message count per match id, for the viewer. */
   unreadCounts(userId: string): Promise<Map<string, number>>;
+  /** Pins for the viewer and their counterparts, for server-side labels. */
+  findLocations(userIds: string[]): Promise<Map<string, GeoPoint>>;
 }
 
 export function createMatchRepository(client?: PrismaClient): MatchRepository {
@@ -96,6 +100,11 @@ export function createMatchRepository(client?: PrismaClient): MatchRepository {
         GROUP BY m.id
       `;
       return new Map(rows.map((row) => [row.matchId, Number(row.unread)]));
+    },
+
+    async findLocations(userIds) {
+      const prisma = await db();
+      return readUserLocations(prisma, userIds);
     },
   };
 }

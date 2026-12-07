@@ -9,6 +9,7 @@ const myProfile = {
   userId: ME,
   budgetMin: 18_000,
   budgetMax: 32_000,
+  location: { lat: 26.797, lng: 80.921 },
   cleanliness: 3,
   sleepSchedule: 3,
   guestFrequency: 3,
@@ -40,6 +41,8 @@ function candidate(overrides: Partial<CandidateRow> & { id: string }): Candidate
     smoker: false,
     petsAllowed: false,
     distanceKm: 4.2,
+    lat: 12.9784,
+    lng: 77.6408,
     ...overrides,
   };
 }
@@ -86,14 +89,22 @@ describe("discovery service", () => {
     expect(deck.candidates[0]?.bio.endsWith("…")).toBe(true);
   });
 
-  it("rounds distance and pads the avatar/budget fields", async () => {
+  it("labels the area and bands the distance without sending a pin", async () => {
     const service = createDiscoveryService({
-      repo: repo([candidate({ id: "a", avatarUrl: null, distanceKm: 3.456 })]),
+      repo: repo([
+        candidate({ id: "a", avatarUrl: null, lat: 26.8526, lng: 81.006 }),
+      ]),
     });
     const deck = await service.getDeck(ME);
-    expect(deck.candidates[0]?.avatarUrl).toBe("");
-    expect(deck.candidates[0]?.distanceKm).toBe(3.5);
-    expect(deck.candidates[0]?.budgetRange).toEqual({ min: 15000, max: 30000 });
+    const card = deck.candidates[0]!;
+    expect(card.avatarUrl).toBe("");
+    expect(card.areaLabel).toBe("Gomti Nagar, Lucknow");
+    expect(card.distanceBand).toBe("10–25 km away");
+    expect(card.budgetRange).toEqual({ min: 15000, max: 30000 });
+    const serialized = JSON.stringify(card);
+    expect(serialized).not.toContain("distanceKm");
+    expect(serialized).not.toContain("26.8526");
+    expect(serialized).not.toContain("\"lat\"");
   });
 
   it("clamps the requested deck size", async () => {
